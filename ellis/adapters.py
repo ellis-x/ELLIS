@@ -2,8 +2,8 @@
 
 `campaign.adapter` is looked up, in this order, as
     a name given to register_adapter() (tests register their stand-in this way),
-    `local`, the built-in adapter (infinievolve.local),
-    an entry point of the group `infinievolve.adapters` (how an installed package offers one),
+    `local`, the built-in adapter (ellis.local),
+    an entry point of the group `ellis.adapters` (how an installed package offers one),
     `package.module:Name`, imported,
     `path/to/file.py:Name`, loaded from that file (relative to the campaign directory, then to the
     current directory; a file in a directory with an __init__.py may import its neighbours relatively).
@@ -21,7 +21,7 @@ from typing import Callable
 from .config import CampaignConfig
 from .core.adapter import Adapter
 
-GROUP = "infinievolve.adapters"
+GROUP = "ellis.adapters"
 _FACTORIES: dict[str, Callable[[CampaignConfig], Adapter]] = {}
 
 
@@ -33,7 +33,7 @@ def _from_file(path: Path, attribute: str):
     """Load one file. Where its directory is a package (has an __init__.py), load it as part of that package,
     so that it can import the modules beside it relatively."""
     path = path.resolve()
-    name = f"infinievolve_adapter_{abs(hash(str(path.parent)))}"
+    name = f"ellis_adapter_{abs(hash(str(path.parent)))}"
     package = (path.parent / "__init__.py").is_file()
     module_name = f"{name}.{path.stem}" if package else f"{name}_{path.stem}"
     if module_name not in sys.modules:

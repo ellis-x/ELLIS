@@ -2,7 +2,7 @@
 # It names your hosts, paths and credential file: keep the filled-in copy out of public repositories.
 
 campaign:
-  adapter: examples/faibench/adapter.py:FaiBenchAdapter     # relative to where you run infinievolve
+  adapter: examples/faibench/adapter.py:FaiBenchAdapter     # relative to where you run ellis
   tasks:
     - <task name from tasks_index.json>
   max_parallel: 2

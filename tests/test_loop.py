@@ -5,11 +5,11 @@ import json
 
 import pytest
 
-from infinievolve import artifacts
-from infinievolve.adapters import make_adapter
-from infinievolve.config import parse_config
-from infinievolve.core.archive import CampaignStore
-from infinievolve.core.loop import Scheduler
+from ellis import artifacts
+from ellis.adapters import make_adapter
+from ellis.config import parse_config
+from ellis.core.archive import CampaignStore
+from ellis.core.loop import Scheduler
 
 from . import fake_adapter  # noqa: F401  (registers "fake")
 
@@ -306,7 +306,7 @@ def test_a_measurement_the_adapter_does_not_trust_is_taken_again(tmp_path, monke
 
 
 def test_without_a_valid_baseline_the_first_valid_session_is_the_reference(tmp_path):
-    from infinievolve.core.views import matrix_rows, summary_rows
+    from ellis.core.views import matrix_rows, summary_rows
     stub = {"value": None, "checks": {"ok": False}}                       # the task starts from nothing
     values = {"a": [stub, stub, 2.0, 3.0, {"value": 4.0, "flags": {"cheated": "read the answers"}}, 3.0]}
     store, config = campaign(tmp_path, values, stop={"max_sessions": 5, "window_k": 9})
@@ -321,7 +321,7 @@ def test_without_a_valid_baseline_the_first_valid_session_is_the_reference(tmp_p
     assert (inputs / "s004" / "input" / "reference.txt").read_bytes() == b"work of s002\n"
     assert "with **s002**, the first valid one, as the reference." in by_session["s004"].prompt
     # a reference that turns out not to be trustworthy hands over to the next valid session
-    from infinievolve.cli import main
+    from ellis.cli import main
     (tmp_path / "config.yaml").write_text("campaign: {adapter: fake, tasks: all}\noptions: {values: {a: []}}\n")
     assert main(["flag", str(tmp_path), "--task", "a", "--session", "s002", "--flag", "wrong", "--reason", "x"]) == 0
     assert {row["reference"] for row in matrix_rows(store.task("a"))} == {"s003"}

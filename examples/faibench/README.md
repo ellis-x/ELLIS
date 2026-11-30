@@ -4,7 +4,7 @@ An adapter for fai-bench task packages on an HTCondor cluster reached over ssh, 
 inside each task's Apptainer image. It is the worked example of two things:
 
 - an adapter whose jobs run somewhere else than this machine ([Writing an adapter](../../docs/writing-an-adapter.md));
-- a benchmark ranked by speed, built on `infinievolve.task_types.perf`
+- a benchmark ranked by speed, built on `ellis.task_types.perf`
   ([Tasks ranked by speed](../../docs/timing-tasks.md)): paired timing against the task's reference
   solution, repeat scoring of a new best, shared measurements of identical work.
 
@@ -14,7 +14,7 @@ job.py                what one job runs on a node; standard library only, sent a
 config.example.yaml   a campaign config to copy and fill in
 ```
 
-`measure.py` from `infinievolve.task_types.perf` is sent along with `job.py`, so the node and the
+`measure.py` from `ellis.task_types.perf` is sent along with `job.py`, so the node and the
 scheduler compute the same statistics.
 
 ## Using it
@@ -26,8 +26,8 @@ nodes.
 ```sh
 mkdir -p campaigns/first && cp examples/faibench/config.example.yaml campaigns/first/config.yaml
 # fill in the paths and the host
-infinievolve check campaigns/first --prompt
-infinievolve run campaigns/first
+ellis check campaigns/first --prompt
+ellis run campaigns/first
 ```
 
 Keep the config out of public repositories: it names your hosts, paths and credential file.

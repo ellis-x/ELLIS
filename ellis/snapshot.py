@@ -1,6 +1,6 @@
 """A campaign as one JSON snapshot (format "infinievolve-campaign", version 1): what the watch page shows.
 
-The page is EvolveVista's; this is InfiniEvolve's side of it, so that the page reads a campaign the way the
+The page is EvolveVista's; this is ELLIS's side of it, so that the page reads a campaign the way the
 loop wrote it. Read from the archive only: every archived session with its parent, ranking value, validity, flags, timing
 and report; sessions prepared, running or being scored again; whether each task stopped or paused.
 """
@@ -124,6 +124,7 @@ def snapshot(root) -> dict:
         raise ValueError(f"{root} is not a campaign directory (no config.yaml)")
     store = CampaignStore(root)
     names = sorted(path.name for path in (root / "tasks").iterdir() if path.is_dir()) if (root / "tasks").is_dir() else []
+    # The format id keeps its pre-ELLIS name: EvolveVista checks it, so it changes when EvolveVista accepts both.
     return {"format": "infinievolve-campaign", "version": 1, "campaign": root.resolve().name,
             "stamp": stamp(root), "tasks": [task(store.task(name)) for name in names]}
 

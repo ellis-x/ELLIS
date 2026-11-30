@@ -8,15 +8,15 @@ import subprocess
 
 import pytest
 
-import infinievolve
-from infinievolve.artifacts import artifact_kind
-from infinievolve.cli import main
-from infinievolve.core import selection, stopping
-from infinievolve.core.prompt import extract_report, report_block
-from infinievolve.core.schema import parse_declaration
-from infinievolve.core.types import Node
+import ellis
+from ellis.artifacts import artifact_kind
+from ellis.cli import main
+from ellis.core import selection, stopping
+from ellis.core.prompt import extract_report, report_block
+from ellis.core.schema import parse_declaration
+from ellis.core.types import Node
 
-PACKAGE = Path(infinievolve.__file__).parent
+PACKAGE = Path(ellis.__file__).parent
 REPOSITORY = PACKAGE.parent
 
 
@@ -206,7 +206,7 @@ def test_a_new_task_directory_runs_with_three_edits(tmp_path, capsys):
 
 
 def test_named_agents_become_command_lines():
-    from infinievolve.local import agent_command
+    from ellis.local import agent_command
     command, shell = agent_command({"spec": "claude/some-model:high"})
     assert not shell and command[:6] == ["claude", "-p", "--model", "some-model", "--effort", "high"]
     command, shell = agent_command("codex/another")
@@ -228,7 +228,7 @@ def test_without_a_declared_gate_every_reported_check_must_pass():
 
 
 def test_the_ranking_sentence_comes_from_the_declaration():
-    from infinievolve.core.prompt import ranking_text
+    from ellis.core.prompt import ranking_text
     assert ranking_text(parse_declaration({"metrics": {"size": {"direction": "min"}}})) == \
         "by `size`, lower being better, among versions that pass every check."
     full = parse_declaration({"metrics": {"rate": {}}, "gate": ["builds"], "confirm": {"samples": 2}})
@@ -239,7 +239,7 @@ def test_the_ranking_sentence_comes_from_the_declaration():
 
 # -- finding adapters and recording their events ----------------------------------------------
 def test_an_adapter_file_in_a_package_can_import_its_neighbours(tmp_path):
-    from infinievolve.adapters import find_factory
+    from ellis.adapters import find_factory
     package = tmp_path / "mine"
     package.mkdir()
     (package / "__init__.py").write_text("")
@@ -254,7 +254,7 @@ def test_an_adapter_file_in_a_package_can_import_its_neighbours(tmp_path):
 
 
 def test_an_adapter_may_record_events_of_its_own(tmp_path):
-    from infinievolve.core.events import EventLog
+    from ellis.core.events import EventLog
     log = EventLog(tmp_path / "events.jsonl").for_task("t")
     log.emit("job_held", "s001", reason="memory")
     log.emit("adapter_image_pulled", "s001", seconds=3)

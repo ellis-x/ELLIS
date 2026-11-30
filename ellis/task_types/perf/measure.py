@@ -92,7 +92,7 @@ def snapshot(tree, target):
 
 
 # -- a quiet machine (off unless asked for) -----------------------------------------------------
-JOB_TAG = "INFINIEVOLVE_JOB_TAG"
+JOB_TAG = "ELLIS_JOB_TAG"
 
 
 def tag_job(environment: dict | None = None) -> str:

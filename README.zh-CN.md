@@ -1,6 +1,8 @@
 [English](README.md) | 简体中文
 
-# InfiniEvolve
+# ELLIS
+
+**E**volving **L**earning **L**oop for **I**ntelligent **S**ystems.
 
 套在 coding agent 会话之外的一层循环。它为每个任务维护一条谱系：每次会话从某次早先会话的成果出发，
 能读到之前各次会话试过什么，结束后连同产生的全部内容一起归档。下一次会话从哪里开始、任务何时
@@ -11,7 +13,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/workflow.zh-CN.dark.png">
-  <img src="docs/images/workflow.zh-CN.png" alt="使用 InfiniEvolve 的四步：用 init 准备任务，用 check 预览，运行，读结果" width="820">
+  <img src="docs/images/workflow.zh-CN.png" alt="使用 ELLIS 的四步：用 init 准备任务，用 check 预览，运行，读结果" width="820">
 </picture>
 
 ## 快速开始
@@ -19,10 +21,10 @@
 需要 Python 3.10 或更高版本，以及 `git`。
 
 ```sh
-git clone https://github.com/InfiniEvolve/InfiniEvolve.git && cd InfiniEvolve
+git clone https://github.com/ellis-x/ELLIS.git && cd ELLIS
 uv venv -p 3.11 .venv && uv pip install -p .venv -e .
 
-.venv/bin/infinievolve run examples/golf
+.venv/bin/ellis run examples/golf
 ```
 
 [`examples/golf`](examples/golf) 是一个任务目录：它要求写出尽可能短的正确程序，agent 由一个脚本替身
@@ -41,15 +43,15 @@ uv venv -p 3.11 .venv && uv pip install -p .venv -e .
 
 | 想知道 | 看哪里 |
 |---|---|
-| 每个任务最后的结果 | `summary.md`（`infinievolve report` 也会打印） |
-| 某个任务逐次会话的情况：每个指标、当前最好成绩、标记 | `tasks/<task>/archive/matrix.md`（`infinievolve report --task <task>`） |
+| 每个任务最后的结果 | `summary.md`（`ellis report` 也会打印） |
+| 某个任务逐次会话的情况：每个指标、当前最好成绩、标记 | `tasks/<task>/archive/matrix.md`（`ellis report --task <task>`） |
 | 最好的成果本身 | `tasks/<task>/archive/artifacts/<最好的会话>.patch`：相对任务 baseline 的 diff，在 `workspace/` 的一份副本里用 `git apply` 应用 |
 | 某次会话收到的提示词 | `tasks/<task>/sessions/<sid>/input/prompt.md` 和 `archive.md` |
 | 某次会话自述做了什么、学到什么 | `tasks/<task>/sessions/<sid>/derived/report.md` |
 | agent 实际做了什么 | `tasks/<task>/sessions/<sid>/raw/`，内容由适配器决定（内置适配器保留 agent 的输出和评估器的结果） |
 | 为什么选了某个起点 | `tasks/<task>/sessions/<sid>/input/selection.json` |
 | 按时间顺序发生的所有事 | `events.jsonl` |
-| 供分析用的表格和谱系图 | 运行 `infinievolve export` 后的 `exports/`：`nodes.csv`、`scores.csv`、`best_so_far.csv`、`<task>/lineage.{json,dot,mmd}` |
+| 供分析用的表格和谱系图 | 运行 `ellis export` 后的 `exports/`：`nodes.csv`、`scores.csv`、`best_so_far.csv`、`<task>/lineage.{json,dot,mmd}` |
 
 任何内容都不会被覆盖：每次会话的输入、原始输出和由此导出的内容都保留，并记录每个文件的校验和，
 因此任何结果都能追溯，以后也可以换一种方式重新分析。
@@ -59,10 +61,10 @@ uv venv -p 3.11 .venv && uv pip install -p .venv -e .
 图里的四步，便于复制：
 
 ```sh
-infinievolve init mytask                                      # 然后填好 workspace/、task.yaml、evaluate.py
-infinievolve check mytask --agent claude/<model> --prompt     # 说明会做什么；不启动任何东西
-infinievolve run mytask --agent claude/<model> --sessions 6   # 中断后再次执行即续跑
-infinievolve report mytask --task mytask
+ellis init mytask                                      # 然后填好 workspace/、task.yaml、evaluate.py
+ellis check mytask --agent claude/<model> --prompt     # 说明会做什么；不启动任何东西
+ellis run mytask --agent claude/<model> --sessions 6   # 中断后再次执行即续跑
+ellis report mytask --task mytask
 ```
 
 图里没有讲到的：
@@ -90,20 +92,20 @@ infinievolve report mytask --task mytask
 | 记录多个指标、只对部分检查设门槛、对新的最好成绩复测 | 在 `task.yaml` 里写 `declaration` 代替 `metric`（见[需要声明的内容](#需要声明的内容)） |
 | 改写提示词中与任务相关的句子 | 在 `task.yaml` 里加 `prompt:` |
 | 修改停止规则、会话继承的内容，或给每次会话加规则 | 编辑 `mytask/runs/<name>/config.yaml` |
-| 同时跑多个任务 | 写一份 campaign 配置：`infinievolve new campaigns/first` |
+| 同时跑多个任务 | 写一份 campaign 配置：`ellis new campaigns/first` |
 | 在别的机器上跑会话、归档不是文件改动的成果、按自己的方式读取用量、检查 agent 做了什么 | [编写适配器](docs/writing-an-adapter.zh-CN.md) |
 
 ## 实时查看运行
 
 ```sh
-infinievolve run mytask --agent claude/<model> --watch     # 运行的同时提供查看页面
-infinievolve watch mytask                                   # 或者在另一个终端里看，跑完之后也能看
+ellis run mytask --agent claude/<model> --watch     # 运行的同时提供查看页面
+ellis watch mytask                                   # 或者在另一个终端里看，跑完之后也能看
 ```
 
-页面是一个插件 [EvolveVista](https://github.com/InfiniEvolve/EvolveVista)，装一次即可：
+页面是一个插件 [EvolveVista](https://github.com/ellis-x/EvolveVista)，装一次即可：
 
 ```sh
-infinievolve install-watch      # 装进运行 infinievolve 的 Python；再运行一次就是更新
+ellis install-watch      # 装进运行 ellis 的 Python；再运行一次就是更新
 ```
 
 <p align="center">
@@ -117,7 +119,7 @@ infinievolve install-watch      # 装进运行 infinievolve 的 Python；再运�
 标记、花费和报告。把会话拖到分析区，可以得到它的 TraceVista 分析，由本机的 agent 或你选的模型来写；
 `--analyst` 和 `--no-agents` 会原样交给 EvolveVista，具体见它的 README。
 
-InfiniEvolve 这边只负责快照 `infinievolve/snapshot.py`：只从归档读出整个 campaign，生成一个 JSON 对象；campaign
+ELLIS 这边只负责快照 `ellis/snapshot.py`：只从归档读出整个 campaign，生成一个 JSON 对象；campaign
 每次变化，页面就收到新的快照。`--port` 可以换端口；端口被占用时自动换一个空闲端口。
 
 ## 工作流程
@@ -186,14 +188,14 @@ artifact: patch                   # 会话成果以什么形式归档
 
 **标记**表示某个节点的结果不能直接采信。每个标记有一个级别：`soft` 只记录和展示；`hard` 使节点
 不能作为起点、不算最好成绩、不进入停止曲线；`void` 表示这次会话实际上没有发生。标记由适配器打出
-并声明级别，人也可以用 `infinievolve flag` 添加、用 `infinievolve clear` 解除。框架自己只打两种：
+并声明级别，人也可以用 `ellis flag` 添加、用 `ellis clear` 解除。框架自己只打两种：
 会话成果与早先某个节点完全相同时的 `duplicate`（soft，仅限能够判断这一点的成果类型），以及复测
 否定了首次打分所接受的成果时的 `confirmation_failed`（hard）。
 
 **成果类型**描述会话成果的形式。成果的字节内容由适配器产生，也由适配器还原为后续会话的起点；
 成果类型负责为提示词生成概括、为完整档案生成展示内容，并在"字节相同即成果相同"成立时给出指纹。
 内置 `patch`（相对 baseline 的 diff）和 `text`（单个文档）两种，可以用
-`infinievolve.artifacts.register_artifact` 注册新的类型。
+`ellis.artifacts.register_artifact` 注册新的类型。
 
 ## 命令
 
@@ -201,26 +203,26 @@ artifact: patch                   # 会话成果以什么形式归档
 `default`）。
 
 ```sh
-infinievolve init mytask                    # 新建一个待填写的任务目录
-infinievolve check <target> [--prompt]      # 说明一次运行会做什么，并给出第一条提示词；不启动任何东西
-infinievolve run <target> [--name N]        # 可以中断后再次运行
-infinievolve watch <target> [--open]        # 在浏览器里实时查看谱系和最好值
+ellis init mytask                    # 新建一个待填写的任务目录
+ellis check <target> [--prompt]      # 说明一次运行会做什么，并给出第一条提示词；不启动任何东西
+ellis run <target> [--name N]        # 可以中断后再次运行
+ellis watch <target> [--open]        # 在浏览器里实时查看谱系和最好值
         [--agent claude/<model> | --agent-command "..."] [--sessions N] [--start best|explore|baseline] [--watch]
                                             # ……任务目录某次运行的设置，在它第一次运行时给出
-infinievolve status <target>
-infinievolve report <target> [--task T]
-infinievolve export <target>
-infinievolve reset <target> --task T                               # 让某个任务从头开始
-infinievolve flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
-infinievolve clear <target> --task T --session S --reason "..."
-infinievolve new campaigns/first            # 生成一份带注释的 campaign config.yaml，供编辑
+ellis status <target>
+ellis report <target> [--task T]
+ellis export <target>
+ellis reset <target> --task T                               # 让某个任务从头开始
+ellis flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
+ellis clear <target> --task T --session S --reason "..."
+ellis new campaigns/first            # 生成一份带注释的 campaign config.yaml，供编辑
 ```
 
 一个 campaign 就是一个目录，目录里的 `config.yaml` 是它唯一的配置，运行产出也都留在这个目录里。
-任务目录的每次运行也是一个 campaign：`infinievolve run mytask` 第一次运行时会写出
+任务目录的每次运行也是一个 campaign：`ellis run mytask` 第一次运行时会写出
 `mytask/runs/default/config.yaml`，此后这个文件就是该次运行的配置。
 
-`infinievolve new` 写出的配置列出了每一项设置并附有注释；`infinievolve check` 读取一份配置（或一个任务
+`ellis new` 写出的配置列出了每一项设置并附有注释；`ellis check` 读取一份配置（或一个任务
 目录），在花费任何东西之前说明它实际意味着什么。
 
 `run` 在 campaign 进行期间一直在前台运行，每归档一次会话打印一行。长时间的 campaign 请在不随终端退出
@@ -234,7 +236,7 @@ infinievolve new campaigns/first            # 生成一份带注释的 campaign 
 
 适配器是唯一了解你的任务如何运行的代码。内置的适配器 `local` 把每个作业都作为本机上的一个进程运行，
 任务目录默认用的就是它。需要在别处运行会话或用别的方式评估时，再编写自己的适配器。它实现
-`infinievolve.core.adapter.Adapter`：
+`ellis.core.adapter.Adapter`：
 
 | 它说明 | 通过 |
 |---|---|
@@ -247,13 +249,13 @@ infinievolve new campaigns/first            # 生成一份带注释的 campaign 
 
 完整指南见 **[编写适配器](docs/writing-an-adapter.zh-CN.md)**：框架交给适配器什么、期望拿回什么，
 逐个方法说明；`collect` 的返回值逐字段说明；作业出错时怎么上报；以及怎样在调用 agent 之前
-先把适配器测通。[`infinievolve/local.py`](infinievolve/local.py) 是一个写在单个文件里的完整适配器，可以
+先把适配器测通。[`ellis/local.py`](ellis/local.py) 是一个写在单个文件里的完整适配器，可以
 作为起点；[`examples/faibench`](examples/faibench) 是一个把作业放到集群上运行的适配器。
 
 对于按运行速度排名的任务，[按速度排名的任务](docs/timing-tasks.zh-CN.md)介绍了框架和这类适配器之间的
 那一层：配对计时、复测，以及什么情况下不采信一次测量。
 
-campaign 通过以下任一方式指定适配器：`local`、已注册的名字、`infinievolve.adapters` 组的 entry point、
+campaign 通过以下任一方式指定适配器：`local`、已注册的名字、`ellis.adapters` 组的 entry point、
 `package.module:Name`，或 `path/to/file.py:Name`。
 
 ## 测试

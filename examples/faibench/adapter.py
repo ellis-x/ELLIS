@@ -5,7 +5,7 @@ prebuilt Apptainer image holding the working tree at /app/repo. Each job is one 
 job.py (beside this file) on a node: it scores the baseline, runs one Claude Code session inside the
 image, or scores archived work again. A session's work is a patch against the image's /app/repo.
 
-These are timing tasks, so the adapter builds on infinievolve.task_types.perf: what is declared, the
+These are timing tasks, so the adapter builds on ellis.task_types.perf: what is declared, the
 wording of the prompt and how a result is put together come from there. A task whose package has a timing
 workload is ranked by a paired timing: the verified tree and a reference tree, timed in alternation on the
 job's own node. The reference is the task's reference solution where the package ships one as a patch,
@@ -60,16 +60,16 @@ import shutil
 import subprocess
 import tomllib
 
-from infinievolve import transcripts
-from infinievolve.core.adapter import AgentUnavailable, JobFailed
-from infinievolve.core.prompt import extract_report
-from infinievolve.core.types import SessionResult
-from infinievolve.task_types.perf import measure, policy
-from infinievolve.task_types.perf.adapter import PerfAdapter
-from infinievolve.task_types.perf.hosts import HostLedger
+from ellis import transcripts
+from ellis.core.adapter import AgentUnavailable, JobFailed
+from ellis.core.prompt import extract_report
+from ellis.core.types import SessionResult
+from ellis.task_types.perf import measure, policy
+from ellis.task_types.perf.adapter import PerfAdapter
+from ellis.task_types.perf.hosts import HostLedger
 
 JOB = Path(__file__).resolve().parent / "job.py"
-ARCHIVE = "/run/infinievolve/archive.md"
+ARCHIVE = "/run/ellis/archive.md"
 # reasons the verifier gives for "valid, just not faster": they lower the score, they do not fail a check
 NOT_FASTER = re.compile(r"^((ref_)?speedup_not_above|no_speedup|ref_speedup_invalid|invalid_ref_speedup)")
 # verifier reasons that can only mean a broken environment when the untouched baseline shows them

@@ -2,10 +2,10 @@ import math
 
 import pytest
 
-from infinievolve.config import parse_config
-from infinievolve.core.round_selection import choose, parents, policy, probabilities
-from infinievolve.core.schema import parse_declaration
-from infinievolve.core.types import Node
+from ellis.config import parse_config
+from ellis.core.round_selection import choose, parents, policy, probabilities
+from ellis.core.schema import parse_declaration
+from ellis.core.types import Node
 
 
 def config(**kwargs):

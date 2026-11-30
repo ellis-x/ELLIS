@@ -7,15 +7,15 @@ moment, or twice in a row. In one real campaign, six scorings of one unchanged p
 more than 7%: wide enough for a search that trusts single timings to crown a copy of existing work as its
 new best, and to start every later session from it.
 
-`infinievolve.task_types.perf` holds what every benchmark of this kind can share against that. It sits
+`ellis.task_types.perf` holds what every benchmark of this kind can share against that. It sits
 between the framework, which knows nothing about any kind of task, and the adapter of one benchmark.
 
 ## The layers
 
 | Layer | Answers | Shared by |
 |---|---|---|
-| framework (`infinievolve.core`) | how to search and what to keep | every task |
-| task type (`infinievolve.task_types.perf`) | how a result of this kind is measured so that it can be trusted, and how the agent is told | every benchmark of the kind |
+| framework (`ellis.core`) | how to search and what to keep | every task |
+| task type (`ellis.task_types.perf`) | how a result of this kind is measured so that it can be trusted, and how the agent is told | every benchmark of the kind |
 | adapter | where tasks come from and how one is evaluated | every task of one benchmark |
 | your config | where it runs and as whom | you |
 
@@ -58,7 +58,7 @@ Subclass `PerfAdapter` and say what your benchmark is like; the declaration and 
 follow from it.
 
 ```python
-from infinievolve.task_types.perf.adapter import PerfAdapter
+from ellis.task_types.perf.adapter import PerfAdapter
 
 class MyBench(PerfAdapter):
     gate = ("correct", "in_scope")

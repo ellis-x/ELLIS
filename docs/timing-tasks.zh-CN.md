@@ -6,15 +6,15 @@
 在一次真实的 campaign 里，同一份没有改动的成果被打分六次，结果相差超过 7%：这个幅度足以让
 一个只信单次计时的搜索把已有成果的一份拷贝当成新的最好成绩，并让之后的每次会话都从它出发。
 
-`infinievolve.task_types.perf` 放的是这类任务的所有 benchmark 都能共用的应对办法。它位于框架和单个
+`ellis.task_types.perf` 放的是这类任务的所有 benchmark 都能共用的应对办法。它位于框架和单个
 benchmark 的适配器之间：框架不了解任何一类任务，适配器只了解一个 benchmark。
 
 ## 分层
 
 | 层 | 回答的问题 | 谁共用 |
 |---|---|---|
-| 框架（`infinievolve.core`） | 怎么搜索、保留什么 | 所有任务 |
-| 任务类型（`infinievolve.task_types.perf`） | 这类结果怎么测才可信，怎么告诉 agent | 这一类的所有 benchmark |
+| 框架（`ellis.core`） | 怎么搜索、保留什么 | 所有任务 |
+| 任务类型（`ellis.task_types.perf`） | 这类结果怎么测才可信，怎么告诉 agent | 这一类的所有 benchmark |
 | 适配器 | 任务从哪来、怎么评估 | 一个 benchmark 的所有任务 |
 | 你的配置 | 在哪跑、以谁的身份跑 | 你自己 |
 
@@ -54,7 +54,7 @@ benchmark 的适配器之间：框架不了解任何一类任务，适配器只�
 继承 `PerfAdapter`，说明你的 benchmark 是什么样的；声明和提示词措辞会随之生成。
 
 ```python
-from infinievolve.task_types.perf.adapter import PerfAdapter
+from ellis.task_types.perf.adapter import PerfAdapter
 
 class MyBench(PerfAdapter):
     gate = ("correct", "in_scope")

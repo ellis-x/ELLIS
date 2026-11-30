@@ -3,8 +3,8 @@ from dataclasses import replace
 
 import pytest
 
-from infinievolve.core.archive import read_json
-from infinievolve.core.loop import Scheduler
+from ellis.core.archive import read_json
+from ellis.core.loop import Scheduler
 from .test_loop import campaign, run, nodes, events
 from .fake_adapter import FakeAdapter
 
@@ -216,7 +216,7 @@ def test_duplicate_pooling_and_confirmations_are_order_independent(tmp_path):
 
 
 def test_unrenderable_genetic_donor_fails_explicitly(tmp_path):
-    from infinievolve import artifacts
+    from ellis import artifacts
     class Opaque(artifacts.Text):
         name = 'unrenderable'
         def render(self, data):
@@ -229,7 +229,7 @@ def test_unrenderable_genetic_donor_fails_explicitly(tmp_path):
 
 
 def test_genetic_lineage_export_contains_both_edges(tmp_path):
-    from infinievolve.export import lineage, dot, mermaid, export
+    from ellis.export import lineage, dot, mermaid, export
     store, config = setup(tmp_path, width=2, maximum=4, selection='genetic')
     config = replace(config, defaults=replace(config.defaults, crossover_rate=1))
     run(store, config)
@@ -302,7 +302,7 @@ def test_newly_excluded_parent_is_hidden_and_replanned_from_snapshot(tmp_path):
 
 
 def test_crash_after_last_confirmation_outcome_reconciles_pool(tmp_path, monkeypatch):
-    from infinievolve.core.rounds import RoundController
+    from ellis.core.rounds import RoundController
     store, config = setup(tmp_path, width=2, maximum=2,
                           evaluation={'confirm': {'samples': 1}}, rescore={'a': [1, 20]})
     config.options['values']['a'][1:3] = [{'value': 4, 'work': b'same'}, {'value': 4, 'work': b'same'}]

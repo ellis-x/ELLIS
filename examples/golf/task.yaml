@@ -1,5 +1,5 @@
 # A toy task with nothing to do with speed: make a correct program as short as possible.
-#   infinievolve run examples/golf
+#   ellis run examples/golf
 
 instruction: |
   `solution.py` defines `is_prime(number)`, which must return a true value exactly for prime numbers.
@@ -21,5 +21,5 @@ prompt:
   feedback: To check a version yourself, import it and compare `is_prime` with a list of primes you trust.
 
 # A scripted stand-in, so the example runs without an account. Name a real agent to replace it:
-#   infinievolve run examples/golf --name real --agent claude/<model>
+#   ellis run examples/golf --name real --agent claude/<model>
 agent: {command: 'python3 "$EVOLVE_TASK/fake_agent.py"'}

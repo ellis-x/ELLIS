@@ -21,7 +21,7 @@ REPORT = re.compile(re.escape(REPORT_BEGIN) + r"\s*(.*?)\s*" + re.escape(REPORT_
 
 
 def template(name: str = "session.md") -> str:
-    return resources.files("infinievolve").joinpath("prompts", name).read_text()
+    return resources.files("ellis").joinpath("prompts", name).read_text()
 
 
 def render(text: str, **values) -> str:

@@ -21,7 +21,7 @@
       aggregate: median | mean
     flags: {<name>: void | soft | hard}   levels of the flags the adapter raises (default: hard)
     report_fields: [{name, hint}, ...]    the fields of the report every session ends with
-    artifact: <kind>             the form a session's work is archived in (see infinievolve.artifacts)
+    artifact: <kind>             the form a session's work is archived in (see ellis.artifacts)
 
 An adapter gives the declaration for each of its tasks; a campaign's `evaluation:` section may override
 gate, rank_by, show and confirm. The declaration in force when the baseline is archived is fixed for the

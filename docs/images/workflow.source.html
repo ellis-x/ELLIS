@@ -1,4 +1,4 @@
-<title>InfiniEvolve 操作流程</title>
+<title>ELLIS 操作流程</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=Patrick+Hand&family=LXGW+WenKai+TC&display=swap">
 <style>
@@ -116,7 +116,7 @@ svg .t2 { fill: var(--ink-2); } svg .t3 { fill: var(--ink-3); }
 
 <div class="page">
   <div class="bar">
-    <h1><span class="zh">InfiniEvolve 的操作流程</span><span class="en">Using InfiniEvolve, start to finish</span></h1>
+    <h1><span class="zh">ELLIS 的操作流程</span><span class="en">Using ELLIS, start to finish</span></h1>
     <div class="switch" role="group" aria-label="Language">
       <button id="lang-zh" type="button" aria-pressed="true">中文</button>
       <button id="lang-en" type="button" aria-pressed="false">EN</button>
@@ -128,7 +128,7 @@ svg .t2 { fill: var(--ink-2); } svg .t3 { fill: var(--ink-3); }
     <div class="step">
       <div class="dot">1</div>
       <div class="body">
-        <div class="head"><h2><span class="zh">准备任务</span><span class="en">Set up a task</span></h2><code>infinievolve init mytask</code>
+        <div class="head"><h2><span class="zh">准备任务</span><span class="en">Set up a task</span></h2><code>ellis init mytask</code>
           <span class="jot"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 3 C16 2 8 6 4 14"/><path d="M3 7 L4 14 L10 12"/></svg><span class="zh">只需要填这三样</span><span class="en">just these three</span></span></div>
         <p class="why"><span class="zh">生成任务目录。你要填的只有三样：起始文件、任务说明、打分办法。</span>
           <span class="en">Creates the task directory. Three things are yours to fill in: the starting files, the task, a way to score.</span></p>
@@ -172,7 +172,7 @@ metrics = {<span class="s">"score"</span>: <span class="n">0.0</span>}   <span c
     <div class="step">
       <div class="dot">2</div>
       <div class="body">
-        <div class="head"><h2><span class="zh">预览</span><span class="en">Preview</span></h2><code>infinievolve check mytask --prompt</code>
+        <div class="head"><h2><span class="zh">预览</span><span class="en">Preview</span></h2><code>ellis check mytask --prompt</code>
           <span class="jot"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 3 C16 2 8 6 4 14"/><path d="M3 7 L4 14 L10 12"/></svg><span class="zh">先预览，再启动</span><span class="en">preview, then start</span></span></div>
         <p class="why"><span class="zh">不启动任何作业，也不调用 agent：确认它会怎么排名、什么算有效、何时停止，并打印 agent 将收到的第一条提示词。</span>
           <span class="en">Starts no job and calls no agent: how it will rank, what counts as valid, when it stops, and the first prompt the agent will get.</span></p>
@@ -192,7 +192,7 @@ metrics = {<span class="s">"score"</span>: <span class="n">0.0</span>}   <span c
     <div class="step">
       <div class="dot">3</div>
       <div class="body">
-        <div class="head"><h2><span class="zh">运行</span><span class="en">Run</span></h2><code>infinievolve run mytask --agent claude/&lt;model&gt; --sessions 6</code>
+        <div class="head"><h2><span class="zh">运行</span><span class="en">Run</span></h2><code>ellis run mytask --agent claude/&lt;model&gt; --sessions 6</code>
           <span class="jot"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 3 C16 2 8 6 4 14"/><path d="M3 7 L4 14 L10 12"/></svg><span class="zh">随时能停，再跑会接上</span><span class="en">stop anytime, it resumes</span></span></div>
         <p class="why"><span class="zh">先给起始文件打分，然后一轮一轮地跑。可以随时中断，再执行同一条命令会接着跑。</span>
           <span class="en">Scores the starting files, then runs round after round. Interrupt it whenever you like; the same command picks up where it stopped.</span></p>
@@ -245,7 +245,7 @@ metrics = {<span class="s">"score"</span>: <span class="n">0.0</span>}   <span c
     <div class="step">
       <div class="dot">4</div>
       <div class="body">
-        <div class="head"><h2><span class="zh">读结果</span><span class="en">Read the results</span></h2><code>infinievolve report mytask --task mytask</code>
+        <div class="head"><h2><span class="zh">读结果</span><span class="en">Read the results</span></h2><code>ellis report mytask --task mytask</code>
           <span class="jot"><svg viewBox="0 0 26 18" aria-hidden="true"><path d="M24 3 C16 2 8 6 4 14"/><path d="M3 7 L4 14 L10 12"/></svg><span class="zh">最好的版本在这里</span><span class="en">the best one is here</span></span></div>
         <p class="why"><span class="zh">每一轮的得分、相对起点的提升和最好成绩；所有内容都留在任务目录的 <code style="font:400 12px var(--mono)">runs/</code> 下。</span>
           <span class="en">Every round's score, its gain over the start and the best so far; everything stays under <code style="font:400 12px var(--mono)">runs/</code> in the task directory.</span></p>
@@ -268,7 +268,7 @@ metrics = {<span class="s">"score"</span>: <span class="n">0.0</span>}   <span c
             <ul class="out">
               <li><span class="zh">最好的成果：</span><span class="en">The best work: </span><code>tasks/mytask/archive/artifacts/s003.patch</code></li>
               <li><span class="zh">每轮的提示词、报告、完整记录：</span><span class="en">Each round's prompt, report and full record: </span><code>tasks/mytask/sessions/&lt;sid&gt;/</code></li>
-              <li><span class="zh">谱系图和表格：</span><span class="en">Lineage and tables: </span><code>infinievolve export mytask</code></li>
+              <li><span class="zh">谱系图和表格：</span><span class="en">Lineage and tables: </span><code>ellis export mytask</code></li>
             </ul>
           </div>
         </div>
