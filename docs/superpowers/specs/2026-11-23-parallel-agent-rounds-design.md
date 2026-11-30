@@ -4,9 +4,9 @@ Status: implemented for upstream review. The user confirmed Agent-mediated cross
 
 ## Intent and constraints
 
-Allow a single InfiniEvolve task to launch several independent agent sessions per round. After all members have finished evaluation and required confirmation, select the next round's starting material using greedy selection, probability sampling, or a genetic algorithm. Default campaigns must retain today's sequential behavior and existing adapter contracts.
+Allow a single ELLIS task to launch several independent agent sessions per round. After all members have finished evaluation and required confirmation, select the next round's starting material using greedy selection, probability sampling, or a genetic algorithm. Default campaigns must retain today's sequential behavior and existing adapter contracts.
 
-This change belongs entirely in the upstream InfiniEvolve core. InfiniEvolve-Research remains two submodules and a skill mounting script; its pinned core is not changed to an unmerged branch. There is no new research workflow, metric, evaluator, or agent runtime. Do not merge the resulting PR.
+This change belongs entirely in the upstream ELLIS core. ELLIS-Research remains two submodules and a skill mounting script; its pinned core is not changed to an unmerged branch. There is no new research workflow, metric, evaluator, or agent runtime. Do not merge the resulting PR.
 
 ## Approaches
 

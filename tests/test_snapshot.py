@@ -9,9 +9,9 @@ import types
 
 import pytest
 
-from infinievolve import cli
-from infinievolve.cli import main
-from infinievolve.snapshot import snapshot, stamp
+from ellis import cli
+from ellis.cli import main
+from ellis.snapshot import snapshot, stamp
 
 REPOSITORY = Path(__file__).resolve().parents[1]
 needs_git = pytest.mark.skipif(shutil.which("git") is None, reason="the local adapter needs git")
@@ -94,7 +94,7 @@ def test_install_watch_installs_the_plugin_into_this_python(tmp_path, monkeypatc
 
 
 def test_watch_serves_evolvevista_with_this_snapshot(golf, monkeypatch):
-    """The options go to EvolveVista as given, with InfiniEvolve's own reader of the campaign."""
+    """The options go to EvolveVista as given, with ELLIS's own reader of the campaign."""
     seen = {}
 
     class Reader:

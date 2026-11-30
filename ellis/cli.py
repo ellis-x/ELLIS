@@ -1,13 +1,13 @@
-"""infinievolve init|new|check|run|watch|status|report|export|reset|flag|clear
+"""ellis init|new|check|run|watch|status|report|export|reset|flag|clear
 
 Two ways to say what to run:
 
-    a task directory (task.yaml, workspace/, an evaluator), made with `infinievolve init`:
-        infinievolve run mytask --agent claude/<model> --sessions 6
+    a task directory (task.yaml, workspace/, an evaluator), made with `ellis init`:
+        ellis run mytask --agent claude/<model> --sessions 6
       Each run of it is a campaign of its own under mytask/runs/<name>/ ("default" unless --name says).
 
-    a campaign directory, whose config.yaml is its only configuration, made with `infinievolve new`:
-        infinievolve run campaigns/first
+    a campaign directory, whose config.yaml is its only configuration, made with `ellis new`:
+        ellis run campaigns/first
       for several tasks at once, or an adapter of your own.
 
 Either way, everything a campaign produces stays in its directory."""
@@ -32,7 +32,7 @@ from .export import export
 
 def version() -> str | None:
     try:
-        return metadata.version("infinievolve")
+        return metadata.version("ellis")
     except metadata.PackageNotFoundError:
         return None
 
@@ -48,7 +48,7 @@ evaluate: python3 "$EVOLVE_TASK/evaluate.py"
 # The number that ranks sessions.
 metric: {name: score, direction: max}
 
-# The agent, unless `infinievolve run --agent ...` names one:
+# The agent, unless `ellis run --agent ...` names one:
 #   claude/<model>[:<effort>]   codex/<model>[:<effort>]   {command: "<shell command>"}
 # agent: claude/<model>
 """
@@ -90,7 +90,7 @@ def cmd_init(args) -> int:
     if not (root / "evaluate.py").exists():
         (root / "evaluate.py").write_text(EVALUATE_PY)
     print(f"{root}/ created. Put the starting files in {root}/workspace/, say what to do in {root}/task.yaml, "
-          f"measure a version in {root}/evaluate.py, then:\n  infinievolve run {root} --agent claude/<model>")
+          f"measure a version in {root}/evaluate.py, then:\n  ellis run {root} --agent claude/<model>")
     return 0
 
 
@@ -120,7 +120,7 @@ def prepare_run(args) -> Path:
         return root
     root.mkdir(parents=True, exist_ok=True)
     import yaml
-    (root / "config.yaml").write_text(f"# Written by `infinievolve run {args.campaign}`. Edit it to change this run.\n"
+    (root / "config.yaml").write_text(f"# Written by `ellis run {args.campaign}`. Edit it to change this run.\n"
                                       + yaml.safe_dump(first_run_config(args), sort_keys=False))
     return root
 
@@ -178,7 +178,7 @@ def initialize(root: Path) -> bool:
     config = campaign_config(root)
     adapter = make_adapter(config)
     tasks = adapter.resolve_tasks(config.tasks)
-    write_json(root / "provenance.json", {"infinievolve": version(), "python": sys.version.split()[0],
+    write_json(root / "provenance.json", {"ellis": version(), "python": sys.version.split()[0],
                                           "tasks": tasks, "adapter": adapter.provenance(tasks)})
     defaults = config.defaults
     store.events.emit("campaign_init", None, name=config.name, adapter=config.adapter, tasks=tasks,
@@ -199,17 +199,17 @@ def cmd_new(args) -> int:
     if args.template:
         text = Path(args.template).read_text()
     else:
-        text = resources.files("infinievolve").joinpath("templates", "campaign.yaml").read_text()
+        text = resources.files("ellis").joinpath("templates", "campaign.yaml").read_text()
     root.mkdir(parents=True, exist_ok=True)
     (root / "config.yaml").write_text(text)
     campaign_config(root)  # validate (the name comes from the directory)
-    print(f"{root}/config.yaml created; edit it, then `infinievolve run {root}`")
+    print(f"{root}/config.yaml created; edit it, then `ellis run {root}`")
     return 0
 
 
-# The watch page is a plugin, EvolveVista, installed on request into the Python that runs InfiniEvolve.
-EVOLVE_VISTA = "git+https://github.com/InfiniEvolve/EvolveVista.git"
-WATCH_MISSING = "the watch page is the EvolveVista plugin, which is not installed: run `infinievolve install-watch`"
+# The watch page is a plugin, EvolveVista, installed on request into the Python that runs ELLIS.
+EVOLVE_VISTA = "git+https://github.com/ellis-x/EvolveVista.git"
+WATCH_MISSING = "the watch page is the EvolveVista plugin, which is not installed: run `ellis install-watch`"
 
 
 def install_command(source: str) -> list[str]:
@@ -231,7 +231,7 @@ def cmd_install_watch(args) -> int:
     print("installing the watch page (EvolveVista):", " ".join(command), flush=True)
     code = subprocess.call(command)
     if code == 0:
-        print("installed: `infinievolve watch <campaign>` and `infinievolve run ... --watch` now serve it")
+        print("installed: `ellis watch <campaign>` and `ellis run ... --watch` now serve it")
     return code
 
 
@@ -283,7 +283,7 @@ def cmd_watch(args) -> int:
     """Serve the watch page for a campaign, running or finished, until Ctrl-C."""
     root = campaign_dir(args.campaign, args.name)
     if not (root / "config.yaml").is_file():
-        print(f"{root} has no runs yet: start one with `infinievolve run {args.campaign} --watch`", file=sys.stderr)
+        print(f"{root} has no runs yet: start one with `ellis run {args.campaign} --watch`", file=sys.stderr)
         return 1
     hold(start_watch(root, args))
     return 0
@@ -373,7 +373,7 @@ def cmd_clear(args) -> int:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="infinievolve")
+    parser = argparse.ArgumentParser(prog="ellis")
     sub = parser.add_subparsers(dest="command", required=True)
     init = sub.add_parser("init", help="create a task directory: task.yaml, evaluate.py, workspace/")
     init.add_argument("task", help="task directory to create")

@@ -27,7 +27,7 @@
 
 ### Task 1: Configuration and pure policy functions
 
-Files: infinievolve/config.py, infinievolve/core/round_selection.py, tests/test_round_selection.py.
+Files: ellis/config.py, ellis/core/round_selection.py, tests/test_round_selection.py.
 Interfaces: policy(settings) -> dict; choose(policy, nodes, metric, seed) -> audit dict; parents(policy, population, metric, seed) -> audit dict.
 - [x] Add tests for defaults, overrides, invalid configuration, softmax ties/direction/extremes, deterministic sampling, elites, deduplication and rate endpoints; run and observe failure.
 - [x] Implement strict new configuration validation and pure deterministic selection/parent plans.
@@ -44,12 +44,12 @@ Interfaces: RoundController(loop).active() -> dict|None; next_job() -> Job|None;
 
 ### Task 3: Documentation and end-to-end verification
 
-Files: README.md, infinievolve/templates/campaign.yaml, docs/parallel-rounds.md, tests/test_round_local.py.
+Files: README.md, ellis/templates/campaign.yaml, docs/parallel-rounds.md, tests/test_round_local.py.
 - [x] Test LocalAdapter primary restoration and donor delivery through actual child processes; clearly label scripted models.
 - [x] Document configuration, round lifecycle, selection formulas, genetic semantics, carry override, resume behavior and adapter limits.
 - [x] Run a bounded real Codex task with 2 agents x 2 rounds and forced crossover/mutation. Verify process overlap, parent inputs, actual edits and evaluator output, then summarize in a results table.
 - [x] Complete independent whole-branch review and address consequential findings with regression tests. Final core suite: 95 passed, 1 skipped; Research suite against changed core: 6 passed.
-- [x] Commit and push the feature branch; created https://github.com/InfiniEvolve/InfiniEvolve/pull/8 against main. Leave the PR unmerged and the Research core pin unchanged.
+- [x] Commit and push the feature branch; created https://github.com/ellis-x/ELLIS/pull/8 against main. Leave the PR unmerged and the Research core pin unchanged.
 
 ## Progress and decisions
 

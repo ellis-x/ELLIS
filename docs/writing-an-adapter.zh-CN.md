@@ -5,13 +5,13 @@
 适配器是唯一了解你的任务的代码：任务有哪些、会话在哪里运行、成果怎样评估、成果怎样保存和还原。
 本页说明框架交给适配器什么，又期望从适配器拿回什么。
 
-内置的适配器 [`infinievolve/local.py`](../infinievolve/local.py) 就是一个写在单个文件里的完整适配器：
+内置的适配器 [`ellis/local.py`](../ellis/local.py) 就是一个写在单个文件里的完整适配器：
 每个作业都是本机上的一个进程。可以对照着本页阅读。
 [`examples/faibench`](../examples/faibench) 则是一个通过 ssh 把作业放到集群上运行的适配器。
 
 ## 适配器是怎样创建的
 
-`campaign.adapter` 指定一个可调用对象。每执行一条 `infinievolve` 命令，它被调用一次，参数是该 campaign 的
+`campaign.adapter` 指定一个可调用对象。每执行一条 `ellis` 命令，它被调用一次，参数是该 campaign 的
 `CampaignConfig`，返回值就是适配器对象。通常写成一个类，`__init__` 接收这个配置。
 
 配置里可供你使用的内容：
@@ -145,7 +145,7 @@ SessionResult(
 **`artifacts`**：`{标签: 字节}`，每个被打分版本的成果，形式由声明的成果类型决定。默认类型是该版本
 相对 baseline 的 diff，包含新增文件，可用 `git apply` 还原。baseline 的成果返回空字节。
 
-**`report`**：agent 结尾的报告。`infinievolve.core.prompt.extract_report(texts)` 会从 agent 说过的话
+**`report`**：agent 结尾的报告。`ellis.core.prompt.extract_report(texts)` 会从 agent 说过的话
 （一段文本，或按顺序排列的各条消息）里找出它。把对话记录转成这些文本是你的工作，因为每种 agent 的
 记录格式都不同。
 

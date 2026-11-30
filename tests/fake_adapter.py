@@ -10,9 +10,9 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from infinievolve.adapters import register_adapter
-from infinievolve.core.adapter import AgentUnavailable, JobFailed, PromptText
-from infinievolve.core.types import ScoreRow, SessionResult
+from ellis.adapters import register_adapter
+from ellis.core.adapter import AgentUnavailable, JobFailed, PromptText
+from ellis.core.types import ScoreRow, SessionResult
 
 DECLARATION = {"metrics": {"score": {"direction": "max", "scale": "ratio", "anchor": "baseline"}},
                "gate": ["ok"], "rank_by": "score", "artifact": "text"}

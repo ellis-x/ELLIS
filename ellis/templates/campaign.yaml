@@ -1,11 +1,11 @@
 # A campaign is a directory: its name is the directory name, this file is its only configuration, and
 # everything it produces stays beside it.
-#   infinievolve check <this directory> --prompt     what it would do and the first prompt; starts nothing
-#   infinievolve run <this directory>
+#   ellis check <this directory> --prompt     what it would do and the first prompt; starts nothing
+#   ellis run <this directory>
 # A config often names hosts, paths and credential files: think before putting it in a public repository.
 
 campaign:
-  # Which adapter runs the tasks: a registered name, an entry point of `infinievolve.adapters`,
+  # Which adapter runs the tasks: a registered name, an entry point of `ellis.adapters`,
   # `package.module:Name`, or `path/to/file.py:Name` (relative to this directory or the current one).
   adapter: local                  # the built-in adapter: task directories under options.tasks_dir
   tasks:                          # task names the adapter knows, or: tasks: all

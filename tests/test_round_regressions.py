@@ -3,9 +3,9 @@ from dataclasses import replace
 
 import pytest
 
-from infinievolve.core.archive import write_json
-from infinievolve.core.loop import Scheduler
-from infinievolve.core.rounds import records, round_state
+from ellis.core.archive import write_json
+from ellis.core.loop import Scheduler
+from ellis.core.rounds import records, round_state
 from .test_loop import run
 from .test_rounds import setup, Controlled, rounds
 

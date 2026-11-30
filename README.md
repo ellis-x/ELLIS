@@ -1,6 +1,8 @@
 English | [简体中文](README.zh-CN.md)
 
-# InfiniEvolve
+# ELLIS
+
+**E**volving **L**earning **L**oop for **I**ntelligent **S**ystems.
 
 An outer loop over coding-agent sessions. For each task it keeps a lineage: every session starts from
 an earlier session's work, is told what the earlier ones tried, and is archived with everything it
@@ -12,7 +14,7 @@ all come from outside it.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/workflow.dark.png">
-  <img src="docs/images/workflow.png" alt="The four steps of using InfiniEvolve: set up a task with init, preview with check, run, and read the results" width="820">
+  <img src="docs/images/workflow.png" alt="The four steps of using ELLIS: set up a task with init, preview with check, run, and read the results" width="820">
 </picture>
 
 ## Quick start
@@ -20,10 +22,10 @@ all come from outside it.
 Needs Python 3.10 or newer, and `git`.
 
 ```sh
-git clone https://github.com/InfiniEvolve/InfiniEvolve.git && cd InfiniEvolve
+git clone https://github.com/ellis-x/ELLIS.git && cd ELLIS
 uv venv -p 3.11 .venv && uv pip install -p .venv -e .
 
-.venv/bin/infinievolve run examples/golf
+.venv/bin/ellis run examples/golf
 ```
 
 [`examples/golf`](examples/golf) is a task directory: it asks for a correct program that is as short as
@@ -55,15 +57,15 @@ campaign directory otherwise. Relative to it:
 
 | You want | Look at |
 |---|---|
-| how each task ended up | `summary.md` (also printed by `infinievolve report`) |
-| one task session by session: every metric, the best so far, flags | `tasks/<task>/archive/matrix.md` (`infinievolve report --task <task>`) |
+| how each task ended up | `summary.md` (also printed by `ellis report`) |
+| one task session by session: every metric, the best so far, flags | `tasks/<task>/archive/matrix.md` (`ellis report --task <task>`) |
 | the best work itself | `tasks/<task>/archive/artifacts/<best session>.patch`: a diff against the task's baseline, to apply with `git apply` in a copy of `workspace/` |
 | what a session was told | `tasks/<task>/sessions/<sid>/input/prompt.md` and `archive.md` |
 | what a session said it did and learned | `tasks/<task>/sessions/<sid>/derived/report.md` |
 | what the agent actually did | `tasks/<task>/sessions/<sid>/raw/`, whatever the adapter keeps (the built-in one keeps the agent's output and the evaluator's result) |
 | why a starting point was chosen | `tasks/<task>/sessions/<sid>/input/selection.json` |
 | everything that happened, in order | `events.jsonl` |
-| tables and lineage graphs for analysis | `exports/` after `infinievolve export`: `nodes.csv`, `scores.csv`, `best_so_far.csv`, `<task>/lineage.{json,dot,mmd}` |
+| tables and lineage graphs for analysis | `exports/` after `ellis export`: `nodes.csv`, `scores.csv`, `best_so_far.csv`, `<task>/lineage.{json,dot,mmd}` |
 
 Nothing is overwritten: every session keeps its inputs, its raw outputs and what was derived from them,
 with a checksum of every file, so a result can be traced back and a different analysis can be run later.
@@ -73,10 +75,10 @@ with a checksum of every file, so a result can be traced back and a different an
 The four steps of the figure, to copy:
 
 ```sh
-infinievolve init mytask                                      # then fill in workspace/, task.yaml, evaluate.py
-infinievolve check mytask --agent claude/<model> --prompt     # what it would do; starts nothing
-infinievolve run mytask --agent claude/<model> --sessions 6   # interrupt and rerun to resume
-infinievolve report mytask --task mytask
+ellis init mytask                                      # then fill in workspace/, task.yaml, evaluate.py
+ellis check mytask --agent claude/<model> --prompt     # what it would do; starts nothing
+ellis run mytask --agent claude/<model> --sessions 6   # interrupt and rerun to resume
+ellis report mytask --task mytask
 ```
 
 What the figure leaves out:
@@ -105,20 +107,20 @@ When you need more:
 | record several metrics, gate on some checks only, score a new best again | write a `declaration` in `task.yaml` instead of `metric` ([What you declare](#what-you-declare)) |
 | reword the task-specific sentences of the prompt | add `prompt:` to `task.yaml` |
 | change the stop rule, what sessions inherit, or add rules for every session | edit `mytask/runs/<name>/config.yaml` |
-| run several tasks side by side | write a campaign config: `infinievolve new campaigns/first` |
+| run several tasks side by side | write a campaign config: `ellis new campaigns/first` |
 | run sessions on other machines, archive work that is not a set of file changes, read usage in your own way, check what an agent did | [write an adapter](docs/writing-an-adapter.md) |
 
 ## Watching a run
 
 ```sh
-infinievolve run mytask --agent claude/<model> --watch     # serve the page while it runs
-infinievolve watch mytask                                   # or from another terminal, or after it ended
+ellis run mytask --agent claude/<model> --watch     # serve the page while it runs
+ellis watch mytask                                   # or from another terminal, or after it ended
 ```
 
-The page is a plugin, [EvolveVista](https://github.com/InfiniEvolve/EvolveVista). Install it once:
+The page is a plugin, [EvolveVista](https://github.com/ellis-x/EvolveVista). Install it once:
 
 ```sh
-infinievolve install-watch      # into the Python that runs infinievolve; run it again to update
+ellis install-watch      # into the Python that runs ellis; run it again to update
 ```
 
 <p align="center">
@@ -134,7 +136,7 @@ submitted; click a circle for its measurements, flags, cost and report. Drag a s
 for its TraceVista analysis, written by an agent on this machine or a model you pick; `--analyst` and
 `--no-agents` are passed to EvolveVista, whose README describes them.
 
-InfiniEvolve's side is the snapshot, `infinievolve/snapshot.py`: the campaign as one JSON object, read from
+ELLIS's side is the snapshot, `ellis/snapshot.py`: the campaign as one JSON object, read from
 the archive only, which the page receives each time the campaign changes. `--port` picks another port; a
 taken one falls back to a free port.
 
@@ -212,14 +214,14 @@ valid, the value it is ranked by, the agent's report, timing, usage, and its fla
 **Flags** say that a node's result should not be taken at face value. Each has a level: `soft` is
 recorded and shown; `hard` keeps the node from being a starting point, a best, or part of the stop
 curve; `void` says no session happened. The adapter raises flags and declares their levels; a person can
-add one with `infinievolve flag` and lift them with `infinievolve clear`. The framework raises two of its
+add one with `ellis flag` and lift them with `ellis clear`. The framework raises two of its
 own: `duplicate` (soft) when a session's work is identical to an earlier node's, for artifact kinds that
 can tell, and `confirmation_failed` (hard) when a repeat scoring rejects work the first scoring accepted.
 
 **Artifact kinds** describe the form of a session's work. The adapter produces the bytes and restores
 them as a later session's starting point; the kind summarises them for the prompt, renders them for the
 full archive, and gives a fingerprint when equal bytes mean equal work. `patch` (a diff against the
-baseline) and `text` (one document) are included; `infinievolve.artifacts.register_artifact` adds
+baseline) and `text` (one document) are included; `ellis.artifacts.register_artifact` adds
 another.
 
 ## Commands
@@ -228,26 +230,26 @@ another.
 runs (`default` when left out).
 
 ```sh
-infinievolve init mytask                    # a new task directory to fill in
-infinievolve check <target> [--prompt]      # what a run would do, and its first prompt; starts nothing
-infinievolve run <target> [--name N]        # can be interrupted and run again
-infinievolve watch <target> [--open]        # the lineage and best value in the browser, live
+ellis init mytask                    # a new task directory to fill in
+ellis check <target> [--prompt]      # what a run would do, and its first prompt; starts nothing
+ellis run <target> [--name N]        # can be interrupted and run again
+ellis watch <target> [--open]        # the lineage and best value in the browser, live
         [--agent claude/<model> | --agent-command "..."] [--sessions N] [--start best|explore|baseline] [--watch]
                                             # ... the settings of a task directory's run, given at its first run
-infinievolve status <target>
-infinievolve report <target> [--task T]
-infinievolve export <target>
-infinievolve reset <target> --task T                               # start one task over
-infinievolve flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
-infinievolve clear <target> --task T --session S --reason "..."
-infinievolve new campaigns/first            # a commented campaign config.yaml to edit
+ellis status <target>
+ellis report <target> [--task T]
+ellis export <target>
+ellis reset <target> --task T                               # start one task over
+ellis flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
+ellis clear <target> --task T --session S --reason "..."
+ellis new campaigns/first            # a commented campaign config.yaml to edit
 ```
 
 A campaign is a directory whose `config.yaml` is its only configuration, and everything it produces
-stays in that directory. A task directory's runs are campaigns too: `infinievolve run mytask` writes
+stays in that directory. A task directory's runs are campaigns too: `ellis run mytask` writes
 `mytask/runs/default/config.yaml` the first time, and that file is the run's configuration from then on.
 
-`infinievolve new` writes a config that lists every setting with a comment; `infinievolve check` reads a
+`ellis new` writes a config that lists every setting with a comment; `ellis check` reads a
 config (or a task directory) and says what it amounts to before anything is spent.
 
 `run` stays in the foreground for as long as the campaign lasts and prints a line per archived session.
@@ -262,7 +264,7 @@ from: `full` (the table, every report, every session's work), `reports` (without
 
 An adapter is the only code that knows how your tasks run. The built-in one, `local`, runs every job as a
 process on this machine; a task directory uses it without saying so. Write your own to run sessions
-elsewhere or to evaluate differently. It implements `infinievolve.core.adapter.Adapter`:
+elsewhere or to evaluate differently. It implements `ellis.core.adapter.Adapter`:
 
 | It says | With |
 |---|---|
@@ -276,7 +278,7 @@ elsewhere or to evaluate differently. It implements `infinievolve.core.adapter.A
 **[Writing an adapter](docs/writing-an-adapter.md)** is the full guide: what the framework hands an
 adapter and expects back, method by method, the result `collect` returns field by field, how to report a
 job that went wrong, and how to test an adapter before spending anything on an agent.
-[`infinievolve/local.py`](infinievolve/local.py) is a complete adapter in one file to start from, and
+[`ellis/local.py`](ellis/local.py) is a complete adapter in one file to start from, and
 [`examples/faibench`](examples/faibench) one whose jobs run on a cluster.
 
 For tasks ranked by how fast something runs, [Tasks ranked by speed](docs/timing-tasks.md) describes the
@@ -284,7 +286,7 @@ layer between the framework and such adapters: paired timing, repeat scoring, an
 not believed.
 
 A campaign names its adapter as `local`, a registered name, an entry point of the group
-`infinievolve.adapters`, `package.module:Name`, or `path/to/file.py:Name`.
+`ellis.adapters`, `package.module:Name`, or `path/to/file.py:Name`.
 
 ## Tests
 

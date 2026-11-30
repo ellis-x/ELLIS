@@ -8,10 +8,10 @@ import sys
 
 import pytest
 
-from infinievolve.core.schema import parse_declaration
-from infinievolve.task_types.perf import measure, policy
-from infinievolve.task_types.perf.adapter import PerfAdapter
-from infinievolve.task_types.perf.hosts import HostLedger
+from ellis.core.schema import parse_declaration
+from ellis.task_types.perf import measure, policy
+from ellis.task_types.perf.adapter import PerfAdapter
+from ellis.task_types.perf.hosts import HostLedger
 
 
 def test_blocks_alternate_in_a_balanced_order_and_stop_at_the_budget():
@@ -51,7 +51,7 @@ def test_the_paired_ratio_ignores_what_the_machine_added_to_both_arms():
 def test_the_measurement_file_stands_alone():
     """It is sent to the machines jobs run on, where this package is not installed."""
     source = Path(measure.__file__).read_text()
-    assert "infinievolve" not in source.replace("INFINIEVOLVE_JOB_TAG", "") and "import yaml" not in source
+    assert "ellis" not in source.replace("ELLIS_JOB_TAG", "") and "import yaml" not in source
     done = subprocess.run([sys.executable, "-c", "import measure; print(measure.paired([{'reference': 8, 'candidate': 2}])['ratio'])"],
                           cwd=Path(measure.__file__).parent, capture_output=True, text=True)
     assert done.stdout.strip() == "4.0"

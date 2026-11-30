@@ -45,7 +45,7 @@ The two named agents run with their permission checks bypassed: they edit files 
 asking, as the user running the campaign, and nothing confines them to the working copy. Run campaigns
 where you would let an agent do that.
 
-Needs git. `python -m infinievolve.local run <session directory>` is the program each job runs.
+Needs git. `python -m ellis.local run <session directory>` is the program each job runs.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ def transcript_path(raw: Path) -> Path:
     return old if old.is_file() and not (raw / TRANSCRIPT).is_file() else raw / TRANSCRIPT
 
 
-GIT = ["git", "-c", "user.name=infinievolve", "-c", "user.email=infinievolve@localhost", "-c", "commit.gpgsign=false"]
+GIT = ["git", "-c", "user.name=ellis", "-c", "user.email=ellis@localhost", "-c", "commit.gpgsign=false"]
 WORKING = ("Work in the directory you are started in. Whatever differs from its starting state when you end "
            "the session is your work.")
 
@@ -262,7 +262,7 @@ class LocalAdapter:
         (directory / "raw").mkdir(parents=True, exist_ok=True)
         (directory / "input" / "request.json").write_text(json.dumps(request, indent=1, sort_keys=True))
         log = (directory / "raw" / "runner.log").open("w")
-        child = subprocess.Popen([sys.executable, "-m", "infinievolve.local", "run", str(directory)],
+        child = subprocess.Popen([sys.executable, "-m", "ellis.local", "run", str(directory)],
                                  stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
         self._children[key] = child
         return {"pid": child.pid, "directory": str(directory)}
@@ -326,5 +326,5 @@ class LocalAdapter:
 
 if __name__ == "__main__":
     if len(sys.argv) != 3 or sys.argv[1] != "run":
-        raise SystemExit("usage: python -m infinievolve.local run <session directory>")
+        raise SystemExit("usage: python -m ellis.local run <session directory>")
     run_job(Path(sys.argv[2]))

@@ -6,11 +6,11 @@ import sys
 
 import yaml
 
-from infinievolve.adapters import make_adapter
-from infinievolve.config import campaign_config
-from infinievolve.core.archive import CampaignStore, read_json
-from infinievolve.core.loop import Scheduler
-from infinievolve.local import fresh_copy, transcript_path
+from ellis.adapters import make_adapter
+from ellis.config import campaign_config
+from ellis.core.archive import CampaignStore, read_json
+from ellis.core.loop import Scheduler
+from ellis.local import fresh_copy, transcript_path
 
 
 def test_local_processes_restore_primary_and_deliver_donor(tmp_path, monkeypatch):

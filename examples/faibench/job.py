@@ -34,7 +34,7 @@ class Job:
         self.request = json.loads((inputs / "request.json").read_text())
         self.tag = measure.tag_job()      # every process of this job carries it, inside containers too
         self.ended: dict = {}
-        self.scratch = Path(tempfile.mkdtemp(prefix="infinievolve-", dir=os.environ.get("_CONDOR_SCRATCH_DIR", "/tmp")))
+        self.scratch = Path(tempfile.mkdtemp(prefix="ellis-", dir=os.environ.get("_CONDOR_SCRATCH_DIR", "/tmp")))
         self.image = self.find_image()
         self.logs = self.scratch / "logs"
         self.phases: dict = {}

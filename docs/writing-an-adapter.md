@@ -6,13 +6,13 @@ An adapter is the one piece of code that knows your tasks: what they are, where 
 work is evaluated, and how that work is captured and restored. This page says exactly what the framework
 gives an adapter and what it expects back.
 
-The built-in adapter, [`infinievolve/local.py`](../infinievolve/local.py), is a complete one in a single
+The built-in adapter, [`ellis/local.py`](../ellis/local.py), is a complete one in a single
 file: every job is a process on this machine. Read it beside this page.
 [`examples/faibench`](../examples/faibench) is one whose jobs run on a cluster, over ssh.
 
 ## How an adapter is made
 
-`campaign.adapter` names a callable. It is called once per `infinievolve` command with the campaign's
+`campaign.adapter` names a callable. It is called once per `ellis` command with the campaign's
 `CampaignConfig`, and returns the adapter object. A class whose `__init__` takes the config is the usual
 form.
 
@@ -157,7 +157,7 @@ under labels of your own; the framework archives the best valid one by the ranki
 kind. For the default kind that is a diff of the version against the baseline, new files included, which
 `git apply` can restore. Return the baseline's as empty bytes.
 
-**`report`**: the agent's closing report. `infinievolve.core.prompt.extract_report(texts)` finds it in
+**`report`**: the agent's closing report. `ellis.core.prompt.extract_report(texts)` finds it in
 what the agent said (one text, or its messages in order). Turning a transcript into those texts is your
 part, since every agent writes its own format.
 

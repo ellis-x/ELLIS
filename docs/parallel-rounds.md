@@ -113,7 +113,7 @@ scores; artifact contents are supplied unchanged.
   before survivor selection. This can require more repeats than sequential runs.
 - `task_overrides.<task>.hold: true` prevents additional round member submissions,
   including prepared members. Submitted jobs finish; the open round remains saved.
-- Resume with the usual `infinievolve run <run-directory>`. Submitted jobs reattach.
+- Resume with the usual `ellis run <run-directory>`. Submitted jobs reattach.
   A never-submitted member gets updated task instructions but keeps its round's
   history, parents, and random choices. Host faults and model unavailability retry
   the same member; the existing campaign-wide availability hold still applies.
@@ -132,7 +132,7 @@ in that gap. Run one scheduler process per campaign, as before.
 
 ## Compatibility and inspection
 
-Preview limitation: `infinievolve check --prompt` shows the base session prompt;
+Preview limitation: `ellis check --prompt` shows the base session prompt;
 it does not include the genetic variation section. Inspect the submitted
 `input/prompt.md` for the complete prompt actually delivered to an agent.
 
