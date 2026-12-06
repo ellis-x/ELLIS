@@ -16,6 +16,9 @@ file: every job is a process on this machine. Read it beside this page.
 `CampaignConfig`, and returns the adapter object. A class whose `__init__` takes the config is the usual
 form.
 
+The name is `local`, a registered name, an entry point of the group `ellis.adapters`,
+`package.module:Name`, or `path/to/file.py:Name`.
+
 What the config holds for you:
 
 | Attribute | Is |
@@ -86,7 +89,7 @@ and not every kind of task can be measured in pairs at all.
 | Method | Called | Returns |
 |---|---|---|
 | `resolve_tasks(selection)` | once per command | the task names: the list as given after checking it, or every task for `"all"` |
-| `declaration(task)` | before the baseline, and whenever the loop checks it | the declaration (see the README); it is fixed once the baseline is archived |
+| `declaration(task)` | before the baseline, and whenever the loop checks it | the declaration (see [What you declare](reference.md#what-you-declare)); it is fixed once the baseline is archived |
 | `instruction(task)` | for each prompt | the task statement, pasted into the prompt verbatim |
 | `prompt_text(task)` | for each prompt | a `PromptText` (below) |
 | `default_time_limit_seconds(task)` | for each session, unless the config sets `session_minutes` | the limit your job should enforce |

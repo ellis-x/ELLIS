@@ -1,0 +1,170 @@
+[English](reference.md) | 简体中文
+
+# 参考
+
+[← README](../README.zh-CN.md) · [工作流程](how-it-works.zh-CN.md) · [并行轮次](parallel-rounds.md)（英文） · [编写适配器](writing-an-adapter.zh-CN.md)
+
+README 里没有展开的内容都在这里：每一条命令、每项设置在哪里改、任务需要声明什么，以及一次运行在磁盘上留下什么。
+
+- [命令](#命令)
+- [打分程序和 agent](#打分程序和-agent)
+- [各项设置在哪里改](#各项设置在哪里改)
+- [需要声明的内容](#需要声明的内容)
+- [产出是什么](#产出是什么)
+- [档案里有什么](#档案里有什么)
+- [查看页面](#查看页面)
+- [测试](#测试)
+
+## 命令
+
+`<target>` 是一个任务目录或一个 campaign 目录。对任务目录，`--name` 指定它的哪一次运行（省略时为
+`default`）。
+
+```sh
+ellis init mytask                    # 新建一个待填写的任务目录
+ellis check <target> [--prompt]      # 说明一次运行会做什么，并给出第一条提示词；不启动任何东西
+ellis run <target> [--name N]        # 可以中断后再次运行
+ellis watch <target> [--open]        # 在浏览器里实时查看谱系和最好值
+        [--agent claude/<model> | --agent-command "..."] [--sessions N] [--start best|explore|baseline] [--watch]
+                                            # ……任务目录某次运行的设置，在它第一次运行时给出
+ellis status <target>
+ellis report <target> [--task T]
+ellis export <target>
+ellis reset <target> --task T                               # 让某个任务从头开始
+ellis flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
+ellis clear <target> --task T --session S --reason "..."
+ellis new campaigns/first            # 生成一份带注释的 campaign config.yaml，供编辑
+```
+
+一个 campaign 就是一个目录，目录里的 `config.yaml` 是它唯一的配置，运行产出也都留在这个目录里。任务目录的每次运行也是一个 campaign：`ellis run mytask` 第一次运行时会写出
+`mytask/runs/default/config.yaml`，此后这个文件就是该次运行的配置。
+
+`ellis new` 写出的配置列出了每一项设置并附有注释；`ellis check` 读取一份配置（或一个任务目录），在花费任何东西之前说明它实际意味着什么。
+
+`run` 在 campaign 进行期间一直在前台运行，每归档一次会话打印一行。长时间的 campaign 请在不随终端退出的地方启动（`nohup`、`tmux`），并把输出写到文件。它被停止后，已提交的作业仍会继续，下一次 `run` 会接上它们。
+
+`prompt.carry` 决定一次会话从之前的会话继承什么，与它从哪个节点出发无关：`full`（表格、每份报告、每次会话的成果）、`reports`（不含成果）或 `none`（没有档案，提示词也不提档案）。
+
+同一个任务可以并排**多次运行**：用 `--name` 另开一次，换一个 agent 或换一套设置。不写时运行名为
+`default`。
+
+## 打分程序和 agent
+
+**打分程序**可以是任何程序。它在成果某个版本的一份干净副本里运行，最后一行输出
+`{"checks": {...}, "metrics": {...}}`。只有所有检查都为真，这个版本才算数；`task.yaml` 里指定的指标必须出现在 metrics 里。
+
+**agent** 有以下几种指定方式：
+
+| `--agent` | 运行的是 |
+|---|---|
+| `claude/<model>[:<effort>]` | Claude Code，无交互模式 |
+| `codex/<model>[:<effort>]` | Codex，无交互模式 |
+| 改用 `--agent-command "<shell 命令>"` | 其他任何 agent：命令从标准输入和文件 `$EVOLVE_PROMPT` 得到提示词，在工作副本里运行 |
+
+上面两个具名 agent 启动时都关闭了权限确认（Claude Code 用 `--dangerously-skip-permissions`，Codex 用
+`--dangerously-bypass-approvals-and-sandbox`）。agent 可以修改你的账号能修改的任何文件、执行你的账号能执行的任何命令，不限于任务的工作副本。请在你能接受这一点的机器、容器或虚拟机上运行 ELLIS。
+
+## 各项设置在哪里改
+
+| 想要 | 做法 |
+|---|---|
+| 记录多个指标、只对部分检查设门槛、对新的最好成绩复测 | 在 `task.yaml` 里写 `declaration` 代替 `metric`（见[需要声明的内容](#需要声明的内容)） |
+| 改写提示词中与任务相关的句子 | 在 `task.yaml` 里加 `prompt:` |
+| 修改停止规则、会话继承的内容，或给每次会话加规则 | 编辑 `mytask/runs/<name>/config.yaml` |
+| 每轮生成多个候选，或演化一个种群 | 设置 `campaign.agents_per_round` 和 `strategy.selection`（见[并行轮次](parallel-rounds.md)，英文） |
+| 同时跑多个任务 | 写一份 campaign 配置：`ellis new campaigns/first` |
+| 在别的机器上跑会话、归档不是文件改动的成果、按自己的方式读取用量、检查 agent 做了什么 | [编写适配器](writing-an-adapter.zh-CN.md) |
+
+## 需要声明的内容
+
+适配器为每个任务给出一份声明，campaign 可以覆盖其中一部分：
+
+```yaml
+metrics:                          # 评估器报告的每一个数值
+  pass_rate: {direction: max, scale: absolute, anchor: baseline, format: "{:.1%}"}
+  tokens:    {direction: min, scale: absolute}
+gate: [builds, tests_unchanged]   # 版本必须通过这些检查才算有效（默认：它报告的全部检查）
+rank_by: pass_rate                # 用来选起点和判断停止的那一个指标
+show: [pass_rate, tokens]         # 后续会话能看到哪些指标
+confirm: {samples: 2, aggregate: median}   # 新的最好成绩先复测再采信（可选）
+flags: {suspicious_access: hard}  # 适配器所打标记的级别
+artifact: patch                   # 会话成果以什么形式归档
+```
+
+- **direction** 说明哪个方向更好。**scale** 说明可比较的是差值（`absolute`）还是比值（`ratio`），它决定选择起点时如何给候选加权，以及 `min_improvement` 按数量还是按百分比理解。**anchor** 说明最好成绩曲线从哪里起算：默认是 baseline 的值，baseline 没有值时是第一个有效会话的值。**marks**
+  （可选，如 `marks: {"known best": 0.92}`）是在查看页面的曲线上画成横线的参考值，不参与排名，谱系进行中也可以修改。
+- 评估器为它打分的每个版本报告一组具名**检查**。`gate` 中列出的检查全部为真，这个版本才有效；没有报告的检查按未通过处理。
+- 排名只用一个指标，其余指标照常记录、展示和导出。
+- baseline 归档时生效的声明对这条谱系固定不变。要更换声明，需要重置该任务。有两处例外。`confirm`
+  在下一次 `run` 时跟随 `config.yaml`（记为 `confirm_changed` 事件），因此可以出于成本在 campaign
+  中途减少或关闭复测；已经发起的复测仍按当时要求的次数完成。指标的 marks 只用于画图、不参与排名，因此谱系直接采用配置里的 marks。
+
+## 产出是什么
+
+一次运行产生的所有内容都在它自己的目录里：任务目录是 `<task>/runs/<name>/`，否则就是 campaign 目录。以下路径相对于该目录：
+
+| 想知道 | 看哪里 |
+|---|---|
+| 每个任务最后的结果 | `summary.md`（`ellis report` 也会打印） |
+| 某个任务逐次会话的情况：每个指标、当前最好成绩、标记 | `tasks/<task>/archive/matrix.md`（`ellis report --task <task>`） |
+| 最好的成果本身 | `tasks/<task>/archive/artifacts/<最好的会话>.patch`：相对任务 baseline 的 diff，在 `workspace/` 的一份副本里用 `git apply` 应用 |
+| 某次会话收到的提示词 | `tasks/<task>/sessions/<sid>/input/prompt.md` 和 `archive.md` |
+| 某次会话自述做了什么、学到什么 | `tasks/<task>/sessions/<sid>/derived/report.md` |
+| agent 实际做了什么 | `tasks/<task>/sessions/<sid>/raw/`，内容由适配器决定（内置适配器保留 agent 的输出和评估器的结果） |
+| 为什么选了某个起点 | `tasks/<task>/sessions/<sid>/input/selection.json` |
+| 按时间顺序发生的所有事 | `events.jsonl` |
+| 供分析用的表格和谱系图 | 运行 `ellis export` 后的 `exports/`：`nodes.csv`、`scores.csv`、`best_so_far.csv`、`<task>/lineage.{json,dot,mmd}` |
+
+任何内容都不会被覆盖：每次会话的输入、原始输出和由此导出的内容都保留，并记录每个文件的校验和，因此任何结果都能追溯，以后也可以换一种方式重新分析。
+
+## 档案里有什么
+
+```
+<campaign>/
+  config.yaml  provenance.json  state.json  summary.{json,md}
+  events.jsonl                       所有状态变化，带时间戳和任务名
+  tasks/<task>/
+    task.json                        这条谱系固定下来的声明
+    sessions/<sid>/
+      input/     prompt.md archive.md start.* selection.json spec.json
+      raw/       适配器保留的原始内容（对话记录、日志、评估器输出）
+      derived/   scores.json report.md stats.json artifacts/
+      job.json node.json manifest.json（每个文件的 sha256）
+    archive/     nodes/ artifacts/ archive.jsonl matrix.{json,md}    给下一个 agent 看的视图
+  exports/       <task>/lineage.{json,dot,mmd}  nodes.csv scores.csv best_so_far.csv
+```
+
+不论什么任务，每个节点的骨架都相同：它在谱系中的位置、归档的成果（`kind`、`fingerprint`、
+`summary`）、每个被打分的版本及其检查和指标、是否有效、排名所用的值、agent 的报告、耗时、用量，以及它的标记。
+
+**标记**表示某个节点的结果不能直接采信。每个标记有一个级别：`soft` 只记录和展示；`hard` 使节点不能作为起点、不算最好成绩、不进入停止曲线；`void` 表示这次会话实际上没有发生。标记由适配器打出并声明级别，人也可以用 `ellis flag` 添加、用 `ellis clear` 解除。框架自己只打两种：会话成果与早先某个节点完全相同时的 `duplicate`（soft，仅限能够判断这一点的成果类型），以及复测否定了首次打分所接受的成果时的 `confirmation_failed`（hard）。
+
+**成果类型**描述会话成果的形式。成果的字节内容由适配器产生，也由适配器还原为后续会话的起点；成果类型负责为提示词生成概括、为完整档案生成展示内容，并在"字节相同即成果相同"成立时给出指纹。内置 `patch`（相对 baseline 的 diff）和 `text`（单个文档）两种，可以用
+`ellis.artifacts.register_artifact` 注册新的类型。
+
+## 查看页面
+
+`ellis run <target> --watch` 和 `ellis watch <target>` 提供查看页面，它是插件
+[EvolveVista](https://github.com/ellis-x/EvolveVista)（用 `ellis install-watch` 安装或更新）。两条命令都会打印一个本机地址 `http://127.0.0.1:8765/#live=...`；加 `--open` 会自动打开浏览器。
+
+| 页面上 | 显示什么 |
+|---|---|
+| **谱系** | 每个会话一个圆圈，连到它起点所在的会话，显示排名用的指标值和相对父节点的变化。会话一提交就会出现。 |
+| **最好值曲线** | 每次会话后的最好值，对照参考节点 |
+| **会话详情** | 点圆圈可以看它的各项指标、标记、花费和 agent 写的报告 |
+| **任务** | 有多个任务的 campaign 以标签页切换 |
+| **分析** | 把会话拖到分析区，得到它的 [TraceVista 分析](../README.zh-CN.md#-读懂每一次会话) |
+
+`--port` 可以换端口；端口被占用时自动换一个空闲端口。`--analyst` 和 `--no-agents` 会原样交给
+EvolveVista，具体见它的 [README](https://github.com/ellis-x/EvolveVista#analyse-a-session)。
+
+ELLIS 这边只负责快照 `ellis/snapshot.py`：只从归档读出整个 campaign，生成一个 JSON 对象；campaign
+每次变化，页面就收到新的快照。
+
+## 测试
+
+```sh
+uv pip install -p .venv pytest && .venv/bin/python -m pytest -q
+```
+
+`tests/fake_adapter.py` 是一个不实际运行任何东西的适配器替身；有两个测试会用内置适配器端到端运行任务目录，需要 `git`。
