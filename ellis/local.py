@@ -15,7 +15,7 @@ A task is a directory:
     metric: {name: score, direction: max}           the one number that ranks sessions
     # optional:
     declaration: {...}                  the full declaration, instead of `metric`, for several metrics,
-                                        a gate, repeat scoring (see the README)
+                                        a gate, repeat scoring (see docs/reference.md)
     prompt: {goal, working, ranking, feedback, persistence, continuing}    sentences of the prompt
     time_limit_seconds: 3600            per agent session
     evaluate_timeout_seconds: 600

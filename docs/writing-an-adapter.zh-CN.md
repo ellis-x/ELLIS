@@ -14,6 +14,9 @@
 `campaign.adapter` 指定一个可调用对象。每执行一条 `ellis` 命令，它被调用一次，参数是该 campaign 的
 `CampaignConfig`，返回值就是适配器对象。通常写成一个类，`__init__` 接收这个配置。
 
+这个名字可以是 `local`、已注册的名字、`ellis.adapters` 组的 entry point、`package.module:Name`，
+或 `path/to/file.py:Name`。
+
 配置里可供你使用的内容：
 
 | 属性 | 含义 |
@@ -80,7 +83,7 @@
 | 方法 | 何时调用 | 返回 |
 |---|---|---|
 | `resolve_tasks(selection)` | 每条命令一次 | 任务名：检查后原样返回给定列表，或在 `"all"` 时返回全部任务 |
-| `declaration(task)` | baseline 之前，以及循环每次核对时 | 声明（见 README）；baseline 归档后即固定 |
+| `declaration(task)` | baseline 之前，以及循环每次核对时 | 声明（见[需要声明的内容](reference.zh-CN.md#需要声明的内容)）；baseline 归档后即固定 |
 | `instruction(task)` | 每次生成提示词时 | 任务说明，原样贴入提示词 |
 | `prompt_text(task)` | 每次生成提示词时 | 一个 `PromptText`（见下文） |
 | `default_time_limit_seconds(task)` | 每次会话，除非配置设置了 `session_minutes` | 你的作业应当执行的时间上限 |

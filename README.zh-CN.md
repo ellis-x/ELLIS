@@ -1,22 +1,64 @@
-[English](README.md) | 简体中文
-
-# ELLIS
-
-**E**volving **L**earning **L**oop for **I**ntelligent **S**ystems.
-
-套在 coding agent 会话之外的一层循环。它为每个任务维护一条谱系：每次会话从某次早先会话的成果出发，
-能读到之前各次会话试过什么，结束后连同产生的全部内容一起归档。下一次会话从哪里开始、任务何时
-不再有进展，由这层循环决定。
-
-框架只负责循环和档案，不了解任务本身：测量什么、哪个方向更好、怎样的结果算有效、一次会话的成果
-是什么形式、agent 在哪里运行，都由框架之外提供。
+<div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workflow.zh-CN.dark.png">
-  <img src="docs/images/workflow.zh-CN.png" alt="使用 ELLIS 的四步：用 init 准备任务，用 check 预览，运行，读结果" width="820">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/logo.dark.svg">
+  <img src="docs/images/logo.svg" alt="ELLIS" width="250">
 </picture>
 
-## 快速开始
+**对你的 agent，期待更多。**
+
+**E**volving **L**earning **L**oop for **I**ntelligent **S**ystems.<br/>
+套在 coding agent 会话之外的一层循环：把一次次会话连成谱系，<br/>
+让孤立的运行变成不断累积的进展。
+
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab.svg)](pyproject.toml)
+[![Agents: Claude Code · Codex · any CLI](https://img.shields.io/badge/agents-Claude%20Code%20%C2%B7%20Codex%20%C2%B7%20any%20CLI-5a48d6.svg)](#-用在自己的任务上)
+[![Website](https://img.shields.io/badge/website-ellis--x.github.io-black.svg)](https://ellis-x.github.io)
+
+[**快速开始**](#-快速开始) · [**用在自己的任务上**](#-用在自己的任务上) · [**进化直播**](#-进化过程直播) · [**读懂会话**](#-读懂每一次会话) · [文档](#-文档) · [博客](https://ellis-x.github.io/blog.html)
+
+[English](README.md) · **简体中文**
+
+</div>
+
+<table>
+  <tr>
+    <td width="33%" align="center" valign="top">
+      <a href="#-快速开始"><img src="docs/images/card-ellis.svg" alt="ELLIS 的循环（动画）：选择起点，运行一次全新的 agent 会话，评估，归档，再重复" width="100%"></a>
+      <br/>
+      <b>进化</b> · <a href="#-快速开始">ELLIS</a>
+      <br/>
+      <sub>每次会话都在之前的成果上继续，进展因此不断累积。</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="#-进化过程直播"><img src="docs/images/card-evolvevista.svg" alt="EvolveVista（动画）：会话谱系一个节点一个节点地生长，旁边的最好值曲线随之上升" width="100%"></a>
+      <br/>
+      <b>纵览</b> · <a href="https://github.com/ellis-x/EvolveVista">EvolveVista</a>
+      <br/>
+      <sub>整场搜索实时一目了然：哪条分支带来了提升，曲线在哪里走平。</sub>
+    </td>
+    <td width="33%" align="center" valign="top">
+      <a href="#-读懂每一次会话"><img src="docs/images/card-tracevista.svg" alt="TraceVista（动画）：从系统状态放大到工作阶段，再到动作，最后打开动作背后的原始记录" width="100%"></a>
+      <br/>
+      <b>读懂</b> · <a href="https://github.com/ellis-x/TraceVista">TraceVista</a>
+      <br/>
+      <sub>一次会话到底做了什么，一直追到原始记录。</sub>
+    </td>
+  </tr>
+</table>
+
+## 💡 为什么用 ELLIS
+
+一次 agent 会话结束，它学到的东西也就到此为止。ELLIS 为每个任务维护一条**谱系**：每次会话从某次早先会话的成果出发，能读到之前各次会话试过什么，结束后连同产生的全部内容一起归档。下一次会话从哪里开始、任务何时不再有进展，由这层循环决定。
+
+- 🧬 **是谱系，不是一堆互不相干的运行。** 后面的会话从已归档的成果出发，并能读到前面各次会话的报告。
+- 🎯 **你的任务，你定规则。** 框架只负责循环和档案；测量什么、哪个方向更好、怎样的结果算有效，都由你提供。
+- 🤖 **任意 agent。** Claude Code、Codex，或任何能读取提示词的 shell 命令。
+- 📦 **什么都不丢。** 每次会话连同输入、原始输出和得分一起归档；运行中断后可以从停下的地方接着跑。
+- 🔀 **一次一个，或一个种群。** 每轮可以生成多个候选，选择策略有 greedy、probabilistic、genetic 三种。
+
+## ⚡ 快速开始
 
 需要 Python 3.10 或更高版本，以及 `git`。
 
@@ -27,246 +69,146 @@ uv venv -p 3.11 .venv && uv pip install -p .venv -e .
 .venv/bin/ellis run examples/golf
 ```
 
-[`examples/golf`](examples/golf) 是一个任务目录：它要求写出尽可能短的正确程序，agent 由一个脚本替身
-扮演，所以几秒钟就能跑完，不需要任何账号。运行结束时打印汇总：
+<p align="center">
+  <img src="docs/images/quickstart.svg" alt="终端里运行 .venv/bin/ellis run examples/golf 并打印输出：baseline 得分 466 字节，每次会话从当前最好的会话出发并连同得分一起归档，一直降到 163 字节；连续三次会话没有提升后运行停止，并打印汇总表" width="820">
+</p>
 
-```
-| task | ranked by | sessions | valid | reference | best | vs reference | best session | agent h | status |
-|---|---|---|---|---|---|---|---|---|---|
-| golf | bytes | 8 | 8 | s000 466 | 163 | -303 | s005 | 0.00 | best 163 within 0.0 of 163 over the last 3 sessions |
-```
+[`examples/golf`](examples/golf) 要求写出尽可能短的正确程序。agent 由一个脚本替身扮演，所以几秒钟就能跑完，不需要任何账号，打印的内容就是上面这些。
 
-## 产出是什么
+## 🚀 用在自己的任务上
 
-一次运行产生的所有内容都在它自己的目录里：任务目录是 `<task>/runs/<name>/`，否则就是 campaign 目录。
-以下路径相对于该目录：
+四条命令，从零到出结果。
 
-| 想知道 | 看哪里 |
-|---|---|
-| 每个任务最后的结果 | `summary.md`（`ellis report` 也会打印） |
-| 某个任务逐次会话的情况：每个指标、当前最好成绩、标记 | `tasks/<task>/archive/matrix.md`（`ellis report --task <task>`） |
-| 最好的成果本身 | `tasks/<task>/archive/artifacts/<最好的会话>.patch`：相对任务 baseline 的 diff，在 `workspace/` 的一份副本里用 `git apply` 应用 |
-| 某次会话收到的提示词 | `tasks/<task>/sessions/<sid>/input/prompt.md` 和 `archive.md` |
-| 某次会话自述做了什么、学到什么 | `tasks/<task>/sessions/<sid>/derived/report.md` |
-| agent 实际做了什么 | `tasks/<task>/sessions/<sid>/raw/`，内容由适配器决定（内置适配器保留 agent 的输出和评估器的结果） |
-| 为什么选了某个起点 | `tasks/<task>/sessions/<sid>/input/selection.json` |
-| 按时间顺序发生的所有事 | `events.jsonl` |
-| 供分析用的表格和谱系图 | 运行 `ellis export` 后的 `exports/`：`nodes.csv`、`scores.csv`、`best_so_far.csv`、`<task>/lineage.{json,dot,mmd}` |
-
-任何内容都不会被覆盖：每次会话的输入、原始输出和由此导出的内容都保留，并记录每个文件的校验和，
-因此任何结果都能追溯，以后也可以换一种方式重新分析。
-
-## 用在自己的任务上
-
-图里的四步，便于复制：
+### 📝 1 · 准备任务
 
 ```sh
-ellis init mytask                                      # 然后填好 workspace/、task.yaml、evaluate.py
-ellis check mytask --agent claude/<model> --prompt     # 说明会做什么；不启动任何东西
-ellis run mytask --agent claude/<model> --sessions 6   # 中断后再次执行即续跑
+ellis init mytask
+```
+
+创建任务目录。有三样东西需要你来填：
+
+```
+mytask/
+├── workspace/      起始文件
+├── task.yaml       要做什么、怎样给一个版本打分、按哪个数值排名
+└── evaluate.py     给一个版本打分：输出一行 JSON
+```
+
+打分程序可以是任何程序。它在成果某个版本的一份干净副本里运行，最后一行输出
+`{"checks": {...}, "metrics": {...}}`。只有所有检查都为真，这个版本才算数。
+
+### 🔍 2 · 预览
+
+```sh
+ellis check mytask --agent claude/<model> --prompt
+```
+
+不启动任何作业，也不调用 agent。它会说明会话如何排名、怎样算有效、运行何时停止，并给出 agent 将收到的第一条提示词。
+
+### ▶️ 3 · 运行
+
+```sh
+ellis run mytask --agent claude/<model> --sessions 6
+```
+
+先给起始文件打分，然后一次接一次地运行会话，每次都从某个已归档的版本出发。随时可以中断；再执行同一条命令，就从停下的地方继续。
+
+`--start` 决定会话从哪个版本出发。哪种更合适，取决于任务，也取决于模型和 agent：
+
+| `--start` | 从哪里出发 | 适合 |
+|---|---|---|
+| `best`（默认） | 目前最好的有效版本 | 大多数尝试都能推动得分的任务 |
+| `explore` | 任意有效版本，成绩越好越容易被选中 | 提升很少出现、需要不断探索的任务 |
+| `baseline` | 每次都从起始文件 | 每次都重新开始、档案只作参考的做法 |
+
+`--agent` 可以写 `claude/<model>[:<effort>]`（Claude Code）或 `codex/<model>[:<effort>]`（Codex）。其他 agent 改用 `--agent-command "<shell 命令>"`：命令从标准输入得到提示词，在工作副本里运行。
+
+Claude Code 和 Codex 启动时都关闭了权限确认，会不经询问地修改文件、执行命令，请在你放心让 agent 这样做的环境里运行 ELLIS（[详情](docs/reference.zh-CN.md#打分程序和-agent)）。
+
+### 🏆 4 · 拿到最好的版本
+
+```sh
 ellis report mytask --task mytask
 ```
 
-图里没有讲到的：
+打印每次会话的得分、相对参考节点的变化，以及当前最好成绩。所有内容都保存在 `mytask/runs/default/` 下：
 
-- **打分程序**可以是任何程序。它在成果某个版本的一份干净副本里运行，最后一行输出
-  `{"checks": {...}, "metrics": {...}}`。只有所有检查都为真，这个版本才算数；`task.yaml` 里指定的指标
-  必须出现在 metrics 里。
-- **agent** 有以下几种指定方式：
-
-  | `--agent` | 运行的是 |
-  |---|---|
-  | `claude/<model>[:<effort>]` | Claude Code，无交互模式 |
-  | `codex/<model>[:<effort>]` | Codex，无交互模式 |
-  | 改用 `--agent-command "<shell 命令>"` | 其他任何 agent：命令从标准输入和文件 `$EVOLVE_PROMPT` 得到提示词，在工作副本里运行 |
-- 同一个任务可以并排**多次运行**：用 `--name` 另开一次，换一个 agent 或换一套设置。不写时运行名为
-  `default`。
-
-**agent 不受限制。** 上面两个具名 agent 都以跳过权限检查的方式运行：它们会不经询问地修改文件和执行
-命令，身份就是你本人，也没有任何机制把它们限制在工作副本之内。请在你允许 agent 这样做的地方运行。
-
-需要更多功能时：
-
-| 想要 | 做法 |
+| 想要 | 看哪里 |
 |---|---|
-| 记录多个指标、只对部分检查设门槛、对新的最好成绩复测 | 在 `task.yaml` 里写 `declaration` 代替 `metric`（见[需要声明的内容](#需要声明的内容)） |
-| 改写提示词中与任务相关的句子 | 在 `task.yaml` 里加 `prompt:` |
-| 修改停止规则、会话继承的内容，或给每次会话加规则 | 编辑 `mytask/runs/<name>/config.yaml` |
-| 同时跑多个任务 | 写一份 campaign 配置：`ellis new campaigns/first` |
-| 在别的机器上跑会话、归档不是文件改动的成果、按自己的方式读取用量、检查 agent 做了什么 | [编写适配器](docs/writing-an-adapter.zh-CN.md) |
+| 最好的成果本身 | `tasks/mytask/archive/artifacts/<最好的会话>.patch`，一份可以用 `git apply` 应用的 diff |
+| 每次会话的指标和标记 | `tasks/mytask/archive/matrix.md` |
+| 某次会话收到的提示词，以及它自述做了什么 | `tasks/mytask/sessions/<sid>/input/prompt.md`、`derived/report.md` |
+| agent 实际做了什么 | `tasks/mytask/sessions/<sid>/raw/` |
 
-## 实时查看运行
+[完整清单](docs/reference.zh-CN.md#产出是什么)见参考文档。
+
+<details>
+<summary><b>一张图看完四步</b>：每个文件里有什么、每条命令打印什么</summary>
+<br/>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/workflow.zh-CN.dark.png">
+  <img src="docs/images/workflow.zh-CN.png" alt="使用 ELLIS 的四步：用 init 准备任务，用 check 预览，运行，读结果" width="820">
+</picture>
+
+</details>
+
+## 📈 进化过程直播
+
+查看页面是一个插件 [**EvolveVista**](https://github.com/ellis-x/EvolveVista)。装一次即可，之后运行过程中或跑完之后都能看：
 
 ```sh
-ellis run mytask --agent claude/<model> --watch     # 运行的同时提供查看页面
-ellis watch mytask                                   # 或者在另一个终端里看，跑完之后也能看
-```
-
-页面是一个插件 [EvolveVista](https://github.com/ellis-x/EvolveVista)，装一次即可：
-
-```sh
-ellis install-watch      # 装进运行 ellis 的 Python；再运行一次就是更新
+ellis install-watch                                         # 装一次；再运行一次就是更新
+ellis run mytask --agent claude/<model> --watch --open      # 边跑边看
+ellis watch mytask --open                                   # 或者在另一个终端里看，跑完之后也能看
 ```
 
 <p align="center">
-  <img src="docs/images/evolvevista.png" alt="查看页面：左边是一个任务的谱系、最好值曲线和一个会话的详情，右边是这个会话的 TraceVista 分析" width="100%">
+  <a href="https://github.com/ellis-x/EvolveVista"><img src="docs/images/evolvevista.png" alt="查看页面：左边是一个任务的谱系、最好值曲线和一个会话的详情，右边是这个会话的 TraceVista 分析" width="100%"></a>
 </p>
 <p align="center"><sub>查看页面上的一个任务：左边是会话谱系、最好值曲线和 s004 的详情；右边是 s004 的 TraceVista 分析。</sub></p>
 
-之后上面两条命令都会打印一个本机地址 `http://127.0.0.1:8765/#live=...`，打开即可（加 `--open` 会自动打开
-浏览器）。页面上是每个任务的谱系：每个会话一个圆圈，连到它起点所在的会话，显示排名用的指标值和相对父节点的
-变化；下方是每次会话后的最好值曲线；有多个任务时以标签页切换。会话一提交就会出现；点圆圈可以看它的各项指标、
-标记、花费和报告。把会话拖到分析区，可以得到它的 TraceVista 分析，由本机的 agent 或你选的模型来写；
-`--analyst` 和 `--no-agents` 会原样交给 EvolveVista，具体见它的 README。
+每个会话是一个圆圈，连到它起点所在的会话，一提交就会出现。点圆圈可以看它的各项指标、标记、花费和报告。
+[页面的更多说明](docs/reference.zh-CN.md#查看页面)。
 
-ELLIS 这边只负责快照 `ellis/snapshot.py`：只从归档读出整个 campaign，生成一个 JSON 对象；campaign
-每次变化，页面就收到新的快照。`--port` 可以换端口；端口被占用时自动换一个空闲端口。
+## 🧭 读懂每一次会话
 
-## 工作流程
+得分只说明一次会话走了多远，说明不了 agent 试过什么、为什么改变方向、最终版本的依据是什么。把任何一次已结束的会话拖到查看页面的分析区，它就会在 [**TraceVista**](https://github.com/ellis-x/TraceVista) 里打开：先看全貌，再展开细节，最后核对原始证据。
 
-每个任务维护一条谱系。先给未修改的 baseline 打分，作为根节点 `s000`；之后重复图中的循环，直到会话数
-达到 `max_sessions`，或者最近 `window_k` 次会话没能把最好成绩再提升超过 `min_improvement`。
+https://github.com/user-attachments/assets/2a7f474b-ba02-4f01-85b6-4652edecaf76
 
-- **会话从哪里开始。** `best` 取排名值最好的有效节点；`explore` 在所有有效节点中抽取，成绩越好越容易
-  被抽中，已经被很多会话用作起点的节点则更少被抽中，因此较弱的节点仍有机会成为通向更好结果的垫脚石；
-  `baseline` 总是从未修改的 baseline 出发，档案只作为参考。
-- **和什么比较。** 每个结果都对照一个参考节点来读：baseline 有效时就是它，否则是第一个有效的会话。
-  任务可以从零开始，这时第一个能用的版本就是衡量后续版本的标尺。
-- **执行顺序。** 同一个任务内的会话按顺序进行，因为后一次要读前面的档案。不同任务之间并行，同时在跑
-  的作业数不超过 `max_parallel`。
-- **中断。** 运行可以随时停止；再次运行时会接回仍在运行的作业，并重新提交已准备好但还没启动的会话。
+<table>
+  <tr>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/ellis-x/TraceVista#unfold-the-details"><img src="https://raw.githubusercontent.com/ellis-x/TraceVista/main/docs/images/semantic-zoom.gif" alt="TraceVista：地图从系统状态切换到工作阶段和动作，故事同步展开到同一位置" width="100%"></a>
+      <br/>
+      <b>展开细节</b>
+      <br/>
+      <sub>系统状态 → 工作阶段 → 动作 → 原始记录，都在同一张画布上。</sub>
+    </td>
+    <td width="50%" align="center" valign="top">
+      <a href="https://github.com/ellis-x/TraceVista#inspect-the-originals"><img src="https://raw.githubusercontent.com/ellis-x/TraceVista/main/docs/images/raw-evidence.gif" alt="TraceVista：故事里的一个状态展开为它的工作阶段、一个动作，以及动作背后的原始记录" width="100%"></a>
+      <br/>
+      <b>核对证据</b>
+      <br/>
+      <sub>每条摘要都能打开 agent 自己的消息、工具调用和结果。</sub>
+    </td>
+  </tr>
+</table>
 
-## 需要声明的内容
+分析由本机的 agent 或你选的模型来写，并与 campaign 保存在一起。TraceVista 也可以单独使用，适用于任何
+Claude Code、Codex 或 Pi 会话：[在浏览器里试试](https://tracevista.pages.dev/)。
 
-适配器为每个任务给出一份声明，campaign 可以覆盖其中一部分：
+## 📚 文档
 
-```yaml
-metrics:                          # 评估器报告的每一个数值
-  pass_rate: {direction: max, scale: absolute, anchor: baseline, format: "{:.1%}"}
-  tokens:    {direction: min, scale: absolute}
-gate: [builds, tests_unchanged]   # 版本必须通过这些检查才算有效（默认：它报告的全部检查）
-rank_by: pass_rate                # 用来选起点和判断停止的那一个指标
-show: [pass_rate, tokens]         # 后续会话能看到哪些指标
-confirm: {samples: 2, aggregate: median}   # 新的最好成绩先复测再采信（可选）
-flags: {suspicious_access: hard}  # 适配器所打标记的级别
-artifact: patch                   # 会话成果以什么形式归档
-```
-
-- **direction** 说明哪个方向更好。**scale** 说明可比较的是差值（`absolute`）还是比值（`ratio`），
-  它决定选择起点时如何给候选加权，以及 `min_improvement` 按数量还是按百分比理解。**anchor** 说明
-  最好成绩曲线从哪里起算：默认是 baseline 的值，baseline 没有值时是第一个有效会话的值。**marks**
-  （可选，如 `marks: {"known best": 0.92}`）是在观察页曲线上画成横线的参考值，不参与排名，
-  谱系进行中也可以修改。
-- 评估器为它打分的每个版本报告一组具名**检查**。`gate` 中列出的检查全部为真，这个版本才有效；
-  没有报告的检查按未通过处理。
-- 排名只用一个指标，其余指标照常记录、展示和导出。
-- baseline 归档时生效的声明对这条谱系固定不变。要更换声明，需要重置该任务。有两处例外。`confirm`
-  在下一次 `run` 时跟随 `config.yaml`（记为 `confirm_changed` 事件），因此可以出于成本在 campaign
-  中途减少或关闭复测；已经发起的复测仍按当时要求的次数完成。指标的 marks 只用于画图、不参与排名，
-  因此谱系直接采用配置里的 marks。
-
-## 档案里有什么
-
-```
-<campaign>/
-  config.yaml  provenance.json  state.json  summary.{json,md}
-  events.jsonl                       所有状态变化，带时间戳和任务名
-  tasks/<task>/
-    task.json                        这条谱系固定下来的声明
-    sessions/<sid>/
-      input/     prompt.md archive.md start.* selection.json spec.json
-      raw/       适配器保留的原始内容（对话记录、日志、评估器输出）
-      derived/   scores.json report.md stats.json artifacts/
-      job.json node.json manifest.json（每个文件的 sha256）
-    archive/     nodes/ artifacts/ archive.jsonl matrix.{json,md}    给下一个 agent 看的视图
-  exports/       <task>/lineage.{json,dot,mmd}  nodes.csv scores.csv best_so_far.csv
-```
-
-不论什么任务，每个节点的骨架都相同：它在谱系中的位置、归档的成果（`kind`、`fingerprint`、
-`summary`）、每个被打分的版本及其检查和指标、是否有效、排名所用的值、agent 的报告、耗时、用量，
-以及它的标记。
-
-**标记**表示某个节点的结果不能直接采信。每个标记有一个级别：`soft` 只记录和展示；`hard` 使节点
-不能作为起点、不算最好成绩、不进入停止曲线；`void` 表示这次会话实际上没有发生。标记由适配器打出
-并声明级别，人也可以用 `ellis flag` 添加、用 `ellis clear` 解除。框架自己只打两种：
-会话成果与早先某个节点完全相同时的 `duplicate`（soft，仅限能够判断这一点的成果类型），以及复测
-否定了首次打分所接受的成果时的 `confirmation_failed`（hard）。
-
-**成果类型**描述会话成果的形式。成果的字节内容由适配器产生，也由适配器还原为后续会话的起点；
-成果类型负责为提示词生成概括、为完整档案生成展示内容，并在"字节相同即成果相同"成立时给出指纹。
-内置 `patch`（相对 baseline 的 diff）和 `text`（单个文档）两种，可以用
-`ellis.artifacts.register_artifact` 注册新的类型。
-
-## 命令
-
-`<target>` 是一个任务目录或一个 campaign 目录。对任务目录，`--name` 指定它的哪一次运行（省略时为
-`default`）。
-
-```sh
-ellis init mytask                    # 新建一个待填写的任务目录
-ellis check <target> [--prompt]      # 说明一次运行会做什么，并给出第一条提示词；不启动任何东西
-ellis run <target> [--name N]        # 可以中断后再次运行
-ellis watch <target> [--open]        # 在浏览器里实时查看谱系和最好值
-        [--agent claude/<model> | --agent-command "..."] [--sessions N] [--start best|explore|baseline] [--watch]
-                                            # ……任务目录某次运行的设置，在它第一次运行时给出
-ellis status <target>
-ellis report <target> [--task T]
-ellis export <target>
-ellis reset <target> --task T                               # 让某个任务从头开始
-ellis flag  <target> --task T --session S --flag NAME --reason "..." [--level hard|soft|void]
-ellis clear <target> --task T --session S --reason "..."
-ellis new campaigns/first            # 生成一份带注释的 campaign config.yaml，供编辑
-```
-
-一个 campaign 就是一个目录，目录里的 `config.yaml` 是它唯一的配置，运行产出也都留在这个目录里。
-任务目录的每次运行也是一个 campaign：`ellis run mytask` 第一次运行时会写出
-`mytask/runs/default/config.yaml`，此后这个文件就是该次运行的配置。
-
-`ellis new` 写出的配置列出了每一项设置并附有注释；`ellis check` 读取一份配置（或一个任务
-目录），在花费任何东西之前说明它实际意味着什么。
-
-`run` 在 campaign 进行期间一直在前台运行，每归档一次会话打印一行。长时间的 campaign 请在不随终端退出
-的地方启动（`nohup`、`tmux`），并把输出写到文件。它被停止后，已提交的作业仍会继续，下一次 `run` 会
-接上它们。
-
-`prompt.carry` 决定一次会话从之前的会话继承什么，与它从哪个节点出发无关：`full`（表格、每份报告、
-每次会话的成果）、`reports`（不含成果）或 `none`（没有档案，提示词也不提档案）。
-
-## 编写适配器
-
-适配器是唯一了解你的任务如何运行的代码。内置的适配器 `local` 把每个作业都作为本机上的一个进程运行，
-任务目录默认用的就是它。需要在别处运行会话或用别的方式评估时，再编写自己的适配器。它实现
-`ellis.core.adapter.Adapter`：
-
-| 它说明 | 通过 |
+| 想要 | 看 |
 |---|---|
-| 有哪些任务 | `resolve_tasks`、`instruction`、`default_time_limit_seconds` |
-| 记录什么、按什么排名 | `declaration` |
-| 提示词中与任务相关的句子 | `prompt_text` |
-| 作业怎么运行 | `submit_baseline`、`submit_session`、`poll`、`collect` |
-| 环境是否损坏 | `baseline_problem` |
-| 声明了 `confirm` 时，怎样给已归档的成果重新打分 | `submit_rescore` |
+| 了解起点怎么选、运行何时停止、怎样续跑 | [工作流程](docs/how-it-works.zh-CN.md) |
+| 每轮跑多个候选，或演化一个种群 | [并行轮次](docs/parallel-rounds.md)（英文） |
+| 查某条命令、某项设置、声明格式，或档案里的某个文件 | [参考](docs/reference.zh-CN.md) |
+| 在别的机器上跑会话，或用自己的方式评估 | [编写适配器](docs/writing-an-adapter.zh-CN.md) |
+| 按运行速度给任务排名 | [按速度排名的任务](docs/timing-tasks.zh-CN.md) |
 
-完整指南见 **[编写适配器](docs/writing-an-adapter.zh-CN.md)**：框架交给适配器什么、期望拿回什么，
-逐个方法说明；`collect` 的返回值逐字段说明；作业出错时怎么上报；以及怎样在调用 agent 之前
-先把适配器测通。[`ellis/local.py`](ellis/local.py) 是一个写在单个文件里的完整适配器，可以
-作为起点；[`examples/faibench`](examples/faibench) 是一个把作业放到集群上运行的适配器。
+## 📄 许可证
 
-对于按运行速度排名的任务，[按速度排名的任务](docs/timing-tasks.zh-CN.md)介绍了框架和这类适配器之间的
-那一层：配对计时、复测，以及什么情况下不采信一次测量。
-
-campaign 通过以下任一方式指定适配器：`local`、已注册的名字、`ellis.adapters` 组的 entry point、
-`package.module:Name`，或 `path/to/file.py:Name`。
-
-## 测试
-
-```sh
-uv pip install -p .venv pytest && .venv/bin/python -m pytest -q
-```
-
-`tests/fake_adapter.py` 是一个不实际运行任何东西的适配器替身；有两个测试会用内置适配器端到端运行
-任务目录，需要 `git`。
-
-## 许可证
-
-[MIT](LICENSE)
+以 [MIT 许可证](LICENSE) 发布。

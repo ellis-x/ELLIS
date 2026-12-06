@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 320 200" role="img" aria-label="TraceVista, animated: the camera zooms from the chain of system states into one state's work phases, then into one phase's actions, and opens the raw record behind an action.">
+<rect x="0.5" y="0.5" width="319" height="199" rx="9" fill="#fafbfc" stroke="#e3e6ec"/>
+
+<style>
+.t-tag { font: 4.6px "Geist Mono", ui-monospace, monospace; fill: #8a8f9c; }
+.t-title { font: 600 6.2px Geist, ui-sans-serif, system-ui, sans-serif; fill: #12141b; }
+.t-chip { font: 500 3.6px Geist, ui-sans-serif, system-ui, sans-serif; }
+.p-tag { font: 600 1.7px Geist, ui-sans-serif, system-ui, sans-serif; }
+.p-title { font: 600 1.85px Geist, ui-sans-serif, system-ui, sans-serif; fill: #12141b; }
+.a-tag { font: 600 .72px Geist, ui-sans-serif, system-ui, sans-serif; }
+.a-desc { font: .62px Geist, ui-sans-serif, system-ui, sans-serif; fill: #5a5f6e; }
+.tab { font: 500 6.2px Geist, ui-sans-serif, system-ui, sans-serif; text-anchor: middle; fill: #3b4150; }
+.raw { font: 6.4px "Geist Mono", ui-monospace, monospace; }
+.raw-cap { font-size: 5px; letter-spacing: .06em; }
+.tv-cam { transform-box: view-box; transform-origin: 0 0; animation: tv-cam 12s cubic-bezier(.65,0,.35,1) infinite; }
+@keyframes tv-cam { 0%,14% { transform: translate(0px, 0px) scale(1) } 24%,44% { transform: translate(-160.0px, -97.0px) scale(2.000) } 54%,88% { transform: translate(-736.0px, -547.1px) scale(5.600) } 98%,100% { transform: translate(0px, 0px) scale(1) } }
+@keyframes tv-phases { 0%,17% { opacity:0 } 25%,90% { opacity:1 } 97%,100% { opacity:0 } }
+@keyframes tv-acts { 0%,47% { opacity:0 } 55%,90% { opacity:1 } 96%,100% { opacity:0 } }
+@keyframes tv-hl { 0%,64% { opacity:0 } 67%,88% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes tv-raw { 0%,66% { transform: translateY(90px) } 72%,88% { transform: translateY(0px) } 94%,100% { transform: translateY(90px) } }
+@keyframes tv-r0 { 0%,73% { opacity:0 } 75%,88% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes tv-r1 { 0%,76.5% { opacity:0 } 78.5%,88% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes tv-r2 { 0%,80% { opacity:0 } 82%,88% { opacity:1 } 92%,100% { opacity:0 } }
+@keyframes tv-tab0 { 0%,16% { fill: #ffffff } 20%,94% { fill: #3b4150 } 97%,100% { fill: #ffffff } }
+@keyframes tv-pl0 { 0%,16% { opacity: 1 } 20%,94% { opacity: 0 } 97%,100% { opacity: 1 } }
+@keyframes tv-tab1 { 0%,17% { fill: #3b4150 } 20%,46% { fill: #ffffff } 50%,100% { fill: #3b4150 } }
+@keyframes tv-pl1 { 0%,17% { opacity: 0 } 20%,46% { opacity: 1 } 50%,100% { opacity: 0 } }
+@keyframes tv-tab2 { 0%,47% { fill: #3b4150 } 50%,64% { fill: #ffffff } 68%,100% { fill: #3b4150 } }
+@keyframes tv-pl2 { 0%,47% { opacity: 0 } 50%,64% { opacity: 1 } 68%,100% { opacity: 0 } }
+@keyframes tv-tab3 { 0%,65% { fill: #3b4150 } 68%,90% { fill: #ffffff } 96%,100% { fill: #3b4150 } }
+@keyframes tv-pl3 { 0%,65% { opacity: 0 } 68%,90% { opacity: 1 } 96%,100% { opacity: 0 } }
+@media (prefers-reduced-motion: reduce) { .tv-cam { animation: none; transform: none; } }
+</style>
+<clipPath id="tvview"><rect x="0" y="27" width="320" height="173"/></clipPath>
+<rect x="0" y="27" width="320" height="173" fill="#f5f5f6"/>
+<g clip-path="url(#tvview)">
+<g class="tv-cam">
+<rect x="85" y="36" width="150" height="32" rx="3" fill="#ffffff" stroke="#d6dade" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="85" y="36" width="2" height="32" rx="1" fill="#4f7f7a"/><text x="92" y="43.5" class="t-tag">S0 · Baseline</text><text x="92" y="51" class="t-title">Reference engine decodes at 1.00×</text><rect x="92" y="58" width="20.0" height="6.5" rx="1.5" fill="#ffffff" stroke="#dfe2e8" stroke-width=".6" vector-effect="non-scaling-stroke"/><circle cx="95" cy="61.25" r="1.6" fill="#6a55d8"/><text x="97.5" y="62.8" class="t-chip" style="fill:#6a55d8">Profile</text><rect x="115.05" y="58" width="33.0" height="6.5" rx="1.5" fill="#ffffff" stroke="#dfe2e8" stroke-width=".6" vector-effect="non-scaling-stroke"/><circle cx="118.05" cy="61.25" r="1.6" fill="#6a55d8"/><text x="120.55" y="62.8" class="t-chip" style="fill:#6a55d8">Fused kernels</text><path d="M160 68 V81" stroke="#4f7f7a" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M157.8 80.5 L160 84 L162.2 80.5" fill="#4f7f7a"/><rect x="85" y="84" width="150" height="44" rx="3" fill="#ffffff" stroke="#4f7f7a" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="85" y="84" width="2" height="44" rx="1" fill="#4f7f7a"/><text x="92" y="91.5" class="t-tag">S1 · V1 · Fused kernels</text><text x="92" y="99" class="t-title">Fused Metal kernels lift decode to 1.26×</text><path d="M160 128 V139" stroke="#4f7f7a" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M157.8 138.5 L160 142 L162.2 138.5" fill="#4f7f7a"/><rect x="85" y="142" width="150" height="32" rx="3" fill="#ffffff" stroke="#d6dade" stroke-width="1" vector-effect="non-scaling-stroke"/><rect x="85" y="142" width="2" height="32" rx="1" fill="#4f7f7a"/><text x="92" y="149.5" class="t-tag">S2 · V2 · Flat decode</text><text x="92" y="157" class="t-title">Ported fused decode reaches 1.38×</text><rect x="92" y="164" width="17.9" height="6.5" rx="1.5" fill="#ffffff" stroke="#dfe2e8" stroke-width=".6" vector-effect="non-scaling-stroke"/><circle cx="95" cy="167.25" r="1.6" fill="#6a55d8"/><text x="97.5" y="168.8" class="t-chip" style="fill:#6a55d8">Verify</text><rect x="112.9" y="164" width="22.2" height="6.5" rx="1.5" fill="#ffffff" stroke="#dfe2e8" stroke-width=".6" vector-effect="non-scaling-stroke"/><circle cx="115.9" cy="167.25" r="1.6" fill="#6a55d8"/><text x="118.4" y="168.8" class="t-chip" style="fill:#6a55d8">Finalize</text><path d="M160 174 V185" stroke="#4f7f7a" stroke-width="1" vector-effect="non-scaling-stroke"/><path d="M157.8 184.5 L160 188 L162.2 184.5" fill="#4f7f7a"/><rect x="85" y="188" width="150" height="30" rx="3" fill="#ffffff" stroke="#d6dade" stroke-width="1" vector-effect="non-scaling-stroke"/>
+<g style="animation:tv-phases 12s ease-in-out infinite"><rect x="89" y="106" width="40" height="18.5" rx="1.5" fill="#fdf1ea" stroke="#e2e4ea" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="89" y="106" width=".9" height="18.5" fill="#c0602a"/><text x="91.4" y="109" class="p-tag" style="fill:#c0602a">1 · Pivot</text><text x="91.4" y="111.6" class="p-title">Tile sweep moves to a</text><text x="91.4" y="113.6" class="p-title">smaller fixed shape</text><path d="M129.5 115 H139.5" stroke="#b9bec9" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="140" y="106" width="40" height="18.5" rx="1.5" fill="#f3f1fd" stroke="#e2e4ea" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="140" y="106" width=".9" height="18.5" fill="#6a55d8"/><text x="142.4" y="109" class="p-tag" style="fill:#6a55d8">2 · Decision</text><text x="142.4" y="111.6" class="p-title">Fused attention heads</text><text x="142.4" y="113.6" class="p-title">beat three launches</text><path d="M180.5 115 H190.5" stroke="#b9bec9" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="191" y="106" width="40" height="18.5" rx="1.5" fill="#f3f1fd" stroke="#e2e4ea" stroke-width=".8" vector-effect="non-scaling-stroke"/><rect x="191" y="106" width=".9" height="18.5" fill="#6a55d8"/><text x="193.4" y="109" class="p-tag" style="fill:#6a55d8">3 · Decision</text><text x="193.4" y="111.6" class="p-title">RMSNorm folds into</text><text x="193.4" y="113.6" class="p-title">the same kernel</text></g>
+<g style="animation:tv-acts 12s ease-in-out infinite"><rect x="142" y="114.6" width="36" height="2.5" rx=".4" fill="#ffffff" stroke="#d9dce4" stroke-width=".8"  vector-effect="non-scaling-stroke"/><rect x="142" y="114.6" width=".35" height="2.5" fill="#a0522d"/><text x="142.9" y="115.64999999999999" class="a-tag" style="fill:#a0522d">Edit</text><text x="142.9" y="116.55" class="a-desc">write fused heads kernel</text><rect x="142" y="117.6" width="36" height="2.5" rx=".4" fill="#ffffff" stroke="#d9dce4" stroke-width=".8" stroke-dasharray="3 2" vector-effect="non-scaling-stroke"/><text x="142.9" y="118.64999999999999" class="a-tag" style="fill:#8a8f9c">··· 4 routine steps</text><text x="142.9" y="119.55" class="a-desc">Explore 2 · Edit 1 · Diagnose 1</text><rect x="142" y="120.6" width="36" height="2.5" rx=".4" fill="#ffffff" stroke="#d9dce4" stroke-width=".8"  vector-effect="non-scaling-stroke"/><rect x="142" y="120.6" width=".35" height="2.5" fill="#2f8f6b"/><text x="142.9" y="121.64999999999999" class="a-tag" style="fill:#2f8f6b">Execute</text><text x="142.9" y="122.55" class="a-desc">bench decode, 5 runs</text></g>
+<g style="animation:tv-hl 12s ease-in-out infinite"><rect x="141.7" y="120.35" width="36.6" height="3" rx=".5" fill="none" stroke="#5a48d6" stroke-width="1.6" vector-effect="non-scaling-stroke"/></g>
+</g>
+<g style="animation:tv-raw 12s cubic-bezier(.2,.8,.2,1) infinite">
+<rect x="14" y="151" width="292" height="44" rx="5" fill="#14151c"/>
+<text x="24" y="163" class="raw raw-cap" style="fill:#8a8f9c;animation:tv-r0 12s linear infinite">RAW RECORD · tool_use · bash</text><text x="24" y="174" class="raw" style="fill:#9cdcfe;animation:tv-r1 12s linear infinite">$ python bench.py --decode --runs 5</text><text x="24" y="185" class="raw" style="fill:#3cc0b5;animation:tv-r2 12s linear infinite">decode 1.381×  vs s012 1.236×  (+11.7%)</text>
+</g>
+</g>
+<rect x="0" y="0" width="320" height="27" fill="#ffffff"/>
+<line x1="0" y1="27" x2="320" y2="27" stroke="#e6e8ec"/>
+<rect x="10" y="6.5" width="66" height="14" rx="4" fill="#12141b" opacity="1" style="animation:tv-pl0 12s steps(1,end) infinite"/><rect x="88" y="6.5" width="62" height="14" rx="4" fill="#12141b" opacity="0" style="animation:tv-pl1 12s steps(1,end) infinite"/><rect x="168" y="6.5" width="44" height="14" rx="4" fill="#12141b" opacity="0" style="animation:tv-pl2 12s steps(1,end) infinite"/><rect x="230" y="6.5" width="62" height="14" rx="4" fill="#12141b" opacity="0" style="animation:tv-pl3 12s steps(1,end) infinite"/>
+<text x="43.0" y="17.2" class="tab" style="fill:#ffffff;animation:tv-tab0 12s steps(1,end) infinite">System states</text><text x="119.0" y="17.2" class="tab" style="fill:#3b4150;animation:tv-tab1 12s steps(1,end) infinite">Work phases</text><text x="190.0" y="17.2" class="tab" style="fill:#3b4150;animation:tv-tab2 12s steps(1,end) infinite">Actions</text><text x="261.0" y="17.2" class="tab" style="fill:#3b4150;animation:tv-tab3 12s steps(1,end) infinite">Raw records</text>
+</svg>
